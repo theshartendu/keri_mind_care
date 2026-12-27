@@ -77,6 +77,7 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
+    await tester.scrollUntilVisible(find.text('BDI-II'), 250);
     expect(find.text('BDI-II'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
