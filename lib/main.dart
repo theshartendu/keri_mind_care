@@ -4,6 +4,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'assessment_suite.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -172,8 +173,8 @@ class _HomeShellState extends State<HomeShell> {
           )),
           const SizedBox(height: 12),
           Text(tr(
-            'यदि आपको खुद को नुकसान पहुँचाने के विचार आ रहे हैं या आप तत्काल खतरे में हैं, तो अकेले न रहें। किसी भरोसेमंद व्यक्ति, नजदीकी अस्पताल, 112 या Tele-MANAS 14416 से संपर्क करें।',
-            'If you are thinking of harming yourself or are in immediate danger, do not stay alone. Contact a trusted person, a nearby hospital, emergency number 112, or Tele-MANAS 14416.',
+            'यदि आपको खुद को नुकसान पहुँचाने के विचार आ रहे हैं या आप तत्काल खतरे में हैं, तो अकेले न रहें। किसी भरोसेमंद व्यक्ति, नजदीकी अस्पताल, 112 या Tele-MANAS 14416 से संपर्क करें। नाबालिगों की स्क्रीनिंग उचित अभिभावक की सहमति/भागीदारी और पेशेवर मार्गदर्शन के साथ होनी चाहिए।',
+            'If you are thinking of harming yourself or are in immediate danger, do not stay alone. Contact a trusted person, a nearby hospital, emergency number 112, or Tele-MANAS 14416. Screening of minors should include appropriate guardian consent/involvement and professional guidance.',
           )),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -372,15 +373,22 @@ class _HomeShellState extends State<HomeShell> {
     if (latest != null) ...[const SizedBox(height: 18), resultCard(latest!)],
   ]));
 
-  Widget assessmentPage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    heading(tr('मानसिक स्वास्थ्य आकलन', 'Mental health assessments'), tr('उपयुक्त प्रश्नावली चुनें। परिणाम निदान नहीं हैं।', 'Choose a questionnaire. Results are not diagnoses.')),
-    feature(Icons.assignment_turned_in_outlined, 'PHQ-9', tr('9 प्रश्न • पिछले 2 सप्ताह', '9 questions • Last 2 weeks'), startTest, tag: tr('उपलब्ध', 'Available')),
-    feature(Icons.lock_outline, 'BDI-II', tr('लाइसेंस और उपयोग की शर्तों की पुष्टि बाकी', 'Pending licensing and usage verification'), () {}, tag: tr('अभी उपलब्ध नहीं', 'Not yet available')),
-    feature(Icons.lock_outline, 'DASS-21', tr('अनुमति और अधिकृत संस्करण की पुष्टि बाकी', 'Pending permission and authorized version'), () {}, tag: tr('अभी उपलब्ध नहीं', 'Not yet available')),
-    feature(Icons.lock_outline, 'GDS', tr('आयु-उपयुक्त संस्करण और सामग्री सत्यापन बाकी', 'Age-appropriate version and content verification pending'), () {}, tag: tr('योजना में', 'Planned')),
-    feature(Icons.medical_services_outlined, 'HAM-D', tr('प्रशिक्षित स्वास्थ्य पेशेवर द्वारा उपयोग के लिए', 'For trained health professionals'), () {}, tag: tr('Self-test नहीं', 'Not a self-test')),
-    info(tr('आयु सीमा', 'Age eligibility'), tr('इस शुरुआती संस्करण में PHQ-9 केवल 18 वर्ष या उससे अधिक आयु के लिए है।', 'In this initial version, PHQ-9 is available only to adults aged 18 or above.'), Icons.person_outline),
-  ]));
+  Widget assessmentPage() => AssessmentSuitePage(
+    age: age,
+    hindi: hi,
+    onStartPhq9: startTest,
+    onCompleted: (result) async {
+      final history = List<dynamic>.from(data['history'] as List? ?? []);
+      history.insert(0, result);
+      data['history'] = history.take(30).toList();
+      await persist();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('रिपोर्ट सुरक्षित की गई।', 'Assessment saved securely.'))),
+        );
+      }
+    },
+  );
 
   Widget testPage() {
     final q = questions[questionIndex];
@@ -511,7 +519,14 @@ class _HomeShellState extends State<HomeShell> {
       else
         ...(data['history'] as List).take(8).map((item) {
           final record = Map<String, dynamic>.from(item as Map);
-          return record['test'].toString() + ' • ' + record['score'].toString() + '/27 • ' + record['date'].toString().split('T').first;
+          final details = record['details'] as Map?;
+          final summary = details == null
+              ? record['score'].toString() + '/' + (record['maxScore']?.toString() ?? '27')
+              : details.entries.map((entry) {
+                  final value = Map<String, dynamic>.from(entry.value as Map);
+                  return entry.key.toString().substring(0, 1) + ':' + value['score'].toString();
+                }).join(' ');
+          return record['test'].toString() + ' • ' + summary + ' • ' + record['date'].toString().split('T').first;
         }),
     ]),
     OutlinedButton.icon(
@@ -569,7 +584,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
     return Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(hi ? 'व्यक्तिगत जानकारी' : 'Personal details', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       const SizedBox(height: 14),
-      TextField(controller: controller, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: hi ? 'उम्र (वर्ष)' : 'Age (years)', hintText: '18+')),
+      TextField(controller: controller, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: hi ? 'उम्र (वर्ष)' : 'Age (years)', hintText: '3+')),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         value: gender,
@@ -586,8 +601,8 @@ class _ProfileEditorState extends State<ProfileEditor> {
       FilledButton.icon(
         onPressed: () {
           final value = int.tryParse(controller.text.trim());
-          if (value == null || value < 18 || value > 120) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(hi ? 'कृपया 18 से 120 के बीच सही उम्र दर्ज करें।' : 'Enter a valid age between 18 and 120.')));
+          if (value == null || value < 3 || value > 120) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(hi ? 'कृपया 3 से 120 के बीच सही उम्र दर्ज करें।' : 'Enter a valid age between 3 and 120.')));
             return;
           }
           widget.onSave(value.toString(), gender);
@@ -597,8 +612,8 @@ class _ProfileEditorState extends State<ProfileEditor> {
       ),
       const SizedBox(height: 8),
       Text(hi
-        ? 'Gender वैकल्पिक है। उम्र केवल वयस्क स्क्रीनिंग की पात्रता के लिए उपयोग होती है; स्कोर में gender-based बदलाव नहीं किया जाता।'
-        : 'Gender is optional. Age is used only for adult screening eligibility; no gender-based score adjustment is applied.',
+        ? 'Gender वैकल्पिक है। उम्र के अनुसार उपयुक्त स्क्रीनिंग विकल्प दिखाए जाते हैं; स्कोर में gender-based बदलाव नहीं किया जाता।'
+        : 'Gender is optional. Age is used to show age-appropriate screening options; no gender-based score adjustment is applied.',
         style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
     ])));
   }

@@ -1,0 +1,96 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keri_mind_care/assessment_suite.dart';
+
+void main() {
+  test('assessment forms expose the expected number of items', () {
+    expect(dass21.questions, hasLength(21));
+    expect(gds15.questions, hasLength(15));
+    expect(gds30.questions, hasLength(30));
+    expect(phqA.questions, hasLength(9));
+    expect(psc17.questions, hasLength(17));
+    expect(psc35.questions, hasLength(35));
+  });
+
+  test('DASS-21 keeps three separate doubled subscale scores', () {
+    final zero = dass21.score(List<int>.filled(21, 0), 25);
+    expect(zero['details']['Depression']['score'], 0);
+    expect(zero['details']['Anxiety']['score'], 0);
+    expect(zero['details']['Stress']['score'], 0);
+
+    final max = dass21.score(List<int>.filled(21, 3), 25);
+    expect(max['details']['Depression']['score'], 42);
+    expect(max['details']['Anxiety']['score'], 42);
+    expect(max['details']['Stress']['score'], 42);
+  });
+
+  test('GDS short and long forms use their own reverse-keyed yes/no scoring', () {
+    const shortYesItems = {2, 3, 4, 6, 8, 9, 10, 12, 14, 15};
+    final shortAnswers = List<int>.generate(15, (i) => shortYesItems.contains(i + 1) ? 0 : 1);
+    expect(gds15.score(shortAnswers, 70)['score'], 10);
+
+    const longYesItems = {2, 3, 4, 6, 8, 10, 11, 12, 13, 14, 16, 17, 18, 20, 22, 23, 24, 25, 26, 28};
+    final longAnswers = List<int>.generate(30, (i) => longYesItems.contains(i + 1) ? 0 : 1);
+    expect(gds30.score(longAnswers, 70)['score'], 20);
+  });
+
+  test('PHQ-A item 9 triggers a separate safety flag', () {
+    final answers = List<int>.filled(9, 0)..[8] = 1;
+    final result = phqA.score(answers, 15);
+    expect(result['score'], 1);
+    expect(result['safetyFlag'], isTrue);
+  });
+
+  test('PSC-17 calculates total and subscale scores', () {
+    final answers = List<int>.filled(17, 0);
+    for (final i in [0, 2, 6, 12]) {
+      answers[i] = 2;
+    }
+    final result = psc17.score(answers, 9);
+    expect(result['score'], 8);
+    expect(result['details']['Attention']['score'], 8);
+    expect(result['band'], 'Follow-up evaluation suggested');
+  });
+
+  test('PSC-35 excludes school-specific items for ages four and five', () {
+    final result = psc35.score(List<int>.filled(35, 2), 4);
+    expect(result['score'], 62);
+    expect(result['maxScore'], 62);
+    expect(result['band'], 'Follow-up evaluation suggested');
+  });
+
+  test('age boundaries are explicit and conservative', () {
+    expect(psc35.minAge, 4);
+    expect(psc35.maxAge, 16);
+    expect(phqA.minAge, 11);
+    expect(phqA.maxAge, 17);
+    expect(dass21.minAge, 18);
+    expect(gds15.minAge, 60);
+  });
+}
+
+  testWidgets('age-appropriate assessments are shown in the bilingual catalog', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentSuitePage(
+        age: 12,
+        hindi: true,
+        onStartPhq9: () {},
+        onCompleted: (result) async {},
+      ),
+    ));
+    expect(find.text('PHQ-A'), findsOneWidget);
+    expect(find.text('PSC-35'), findsOneWidget);
+    expect(find.text('BDI-II'), findsOneWidget);
+  });
+
+  testWidgets('preschool PPSC stays locked pending electronic-use approval', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentSuitePage(
+        age: 3,
+        hindi: true,
+        onStartPhq9: () {},
+        onCompleted: (result) async {},
+      ),
+    ));
+    expect(find.text('PPSC / SWYC'), findsOneWidget);
+    expect(find.text('डिजिटल अनुमति बाकी'), findsOneWidget);
+  });
