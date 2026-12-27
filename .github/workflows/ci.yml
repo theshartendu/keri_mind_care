@@ -1,0 +1,39 @@
+name: KeRi Mind Care - CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Analyze, test and build Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter version
+        run: flutter --version
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Run tests
+        run: flutter test --reporter expanded
+      - name: Build Web for GitHub Pages path
+        run: flutter build web --release --base-href /keri_mind_care/
+      - name: Upload Web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: keri-mind-care-web
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 14
