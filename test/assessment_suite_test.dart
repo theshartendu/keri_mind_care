@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keri_mind_care/assessment_suite.dart';
 
@@ -66,7 +67,6 @@ void main() {
     expect(dass21.minAge, 18);
     expect(gds15.minAge, 60);
   });
-}
 
   testWidgets('age-appropriate assessments are shown in the bilingual catalog', (tester) async {
     await tester.pumpWidget(MaterialApp(
@@ -94,3 +94,4 @@ void main() {
     expect(find.text('PPSC / SWYC'), findsOneWidget);
     expect(find.text('डिजिटल अनुमति बाकी'), findsOneWidget);
   });
+}
