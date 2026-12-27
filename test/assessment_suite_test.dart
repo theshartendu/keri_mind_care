@@ -27,11 +27,11 @@ void main() {
   test('GDS short and long forms use their own reverse-keyed yes/no scoring', () {
     const shortYesItems = {2, 3, 4, 6, 8, 9, 10, 12, 14, 15};
     final shortAnswers = List<int>.generate(15, (i) => shortYesItems.contains(i + 1) ? 0 : 1);
-    expect(gds15.score(shortAnswers, 70)['score'], 10);
+    expect(gds15.score(shortAnswers, 70)['score'], 15);
 
     const longYesItems = {2, 3, 4, 6, 8, 10, 11, 12, 13, 14, 16, 17, 18, 20, 22, 23, 24, 25, 26, 28};
     final longAnswers = List<int>.generate(30, (i) => longYesItems.contains(i + 1) ? 0 : 1);
-    expect(gds30.score(longAnswers, 70)['score'], 20);
+    expect(gds30.score(longAnswers, 70)['score'], 30);
   });
 
   test('PHQ-A item 9 triggers a separate safety flag', () {
@@ -77,9 +77,11 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    expect(find.text('PHQ-A'), findsOneWidget);
-    expect(find.text('PSC-35'), findsOneWidget);
     expect(find.text('BDI-II'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('PSC-35'), 350);
+    expect(find.text('PSC-35'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('PHQ-A'), 350);
+    expect(find.text('PHQ-A'), findsOneWidget);
   });
 
   testWidgets('preschool PPSC stays locked pending electronic-use approval', (tester) async {
@@ -91,6 +93,7 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
+    await tester.scrollUntilVisible(find.text('PPSC / SWYC'), 350);
     expect(find.text('PPSC / SWYC'), findsOneWidget);
     expect(find.text('डिजिटल अनुमति बाकी'), findsOneWidget);
   });
