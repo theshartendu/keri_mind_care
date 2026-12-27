@@ -1,0 +1,492 @@
+
+import 'package:flutter/material.dart';
+
+typedef AssessmentSaveCallback = Future<void> Function(Map<String, dynamic> result);
+
+class AssessmentQuestion {
+  const AssessmentQuestion(this.text);
+  final String text;
+}
+
+class AssessmentSpec {
+  const AssessmentSpec({
+    required this.id, required this.title, required this.subtitle,
+    required this.minAge, required this.maxAge, required this.questions,
+    required this.options, required this.instruction, required this.source,
+    required this.kind,
+  });
+  final String id, title, subtitle, instruction, source, kind;
+  final int minAge, maxAge;
+  final List<AssessmentQuestion> questions;
+  final List<String> options;
+  int get maxScore => questions.length * (kind == 'yesNo' ? 1 : kind == 'three' ? 2 : 3);
+
+  Map<String, dynamic> score(List<int> answers, int age) {
+    if (answers.length != questions.length) throw ArgumentError('Every question must have an answer.');
+    if (id == 'DASS-21') {
+      int sum(List<int> indexes) => indexes.fold<int>(0, (v, i) => v + answers[i]);
+      final depression = sum(const [2, 4, 9, 12, 15, 16, 20]) * 2;
+      final anxiety = sum(const [1, 3, 6, 8, 14, 18, 19]) * 2;
+      final stress = sum(const [0, 5, 7, 10, 11, 13, 17]) * 2;
+      return {
+        'score': depression + anxiety + stress, 'maxScore': 126,
+        'band': 'Three separate subscale results',
+        'details': {
+          'Depression': {'score': depression, 'max': 42, 'band': _dassBand(depression, 'depression')},
+          'Anxiety': {'score': anxiety, 'max': 42, 'band': _dassBand(anxiety, 'anxiety')},
+          'Stress': {'score': stress, 'max': 42, 'band': _dassBand(stress, 'stress')},
+        },
+        'guidance': 'Review each subscale separately with a qualified professional. DASS-21 is not a diagnostic test.',
+      };
+    }
+    if (id == 'GDS-15' || id == 'GDS-30') {
+      const gds30YesItems = <int>{2, 3, 4, 6, 8, 10, 11, 12, 13, 14, 16, 17, 18, 20, 22, 23, 24, 25, 26, 28};
+      const gds15YesItems = <int>{2, 3, 4, 6, 8, 9, 10, 12, 14, 15};
+      final yesItems = id == 'GDS-15' ? gds15YesItems : gds30YesItems;
+      final score = answers.asMap().entries.fold<int>(0, (total, entry) {
+        final yesResponse = entry.value == 0;
+        return total + (yesResponse == yesItems.contains(entry.key + 1) ? 1 : 0);
+      });
+      final band = id == 'GDS-15'
+          ? (score >= 5 ? 'Screen-positive range (follow-up suggested)' : 'Below screening threshold')
+          : (score <= 9 ? 'Within lower symptom range' : score <= 19 ? 'Elevated symptom range' : 'Higher symptom range');
+      return {'score': score, 'maxScore': questions.length, 'band': band,
+        'guidance': 'A positive or elevated score needs a clinical conversation; it is not a diagnosis.'};
+    }
+    if (id == 'PSC-17') {
+      final attention = const [0, 2, 6, 12, 16].fold<int>(0, (v, i) => v + answers[i]);
+      final externalizing = const [3, 4, 7, 9, 11, 13, 15].fold<int>(0, (v, i) => v + answers[i]);
+      final internalizing = const [1, 5, 8, 10, 14].fold<int>(0, (v, i) => v + answers[i]);
+      final total = attention + externalizing + internalizing;
+      return {
+        'score': total, 'maxScore': 34,
+        'band': total >= 15 || attention >= 7 || externalizing >= 7 || internalizing >= 5
+            ? 'Follow-up evaluation suggested' : 'Below screening thresholds',
+        'details': {
+          'Attention': {'score': attention, 'max': 10, 'band': attention >= 7 ? 'At/above screening threshold' : 'Below threshold'},
+          'Externalizing': {'score': externalizing, 'max': 14, 'band': externalizing >= 7 ? 'At/above screening threshold' : 'Below threshold'},
+          'Internalizing': {'score': internalizing, 'max': 10, 'band': internalizing >= 5 ? 'At/above screening threshold' : 'Below threshold'},
+        },
+        'guidance': 'Parent/caregiver screening only. Discuss concerns with a pediatric or mental-health professional.',
+      };
+    }
+    if (id == 'PSC-35') {
+      final excludedForPreschool = age <= 5 ? const {4, 5, 16, 17} : const <int>{};
+      final total = answers.asMap().entries.fold<int>(0, (v, e) =>
+        v + (excludedForPreschool.contains(e.key) ? 0 : e.value));
+      final cutoff = age <= 5 ? 24 : 28;
+      final maximum = age <= 5 ? 62 : 70;
+      return {'score': total, 'maxScore': maximum,
+        'band': total >= cutoff ? 'Follow-up evaluation suggested' : 'Below screening threshold',
+        'guidance': 'Parent/caregiver screening only. The age-specific cutoff is a screening aid, not a diagnosis.'};
+    }
+    if (id == 'PHQ-A') {
+      final score = answers.fold<int>(0, (v, i) => v + i);
+      final band = score <= 4 ? 'Minimal symptom range' : score <= 9 ? 'Mild symptom range' : score <= 14 ? 'Moderate symptom range' : score <= 19 ? 'Moderately severe symptom range' : 'Severe symptom range';
+      return {'score': score, 'maxScore': 27, 'band': band, 'safetyFlag': answers[8] > 0,
+        'guidance': 'This adolescent screening measure covers the past 7 days. A qualified clinician should review the result.'};
+    }
+    throw UnsupportedError('Scoring is not configured for ' + id);
+  }
+
+  static String _dassBand(int score, String scale) {
+    final limits = scale == 'depression' ? const [9, 13, 20, 27] :
+      scale == 'anxiety' ? const [7, 9, 14, 19] : const [14, 18, 25, 33];
+    if (score <= limits[0]) return 'Normal';
+    if (score <= limits[1]) return 'Mild';
+    if (score <= limits[2]) return 'Moderate';
+    if (score <= limits[3]) return 'Severe';
+    return 'Extremely severe';
+  }
+}
+
+const dass21 = AssessmentSpec(
+  id: 'DASS-21', title: 'DASS-21', subtitle: 'Depression • Anxiety • Stress',
+  minAge: 18, maxAge: 120, kind: 'four',
+  instruction: 'Please read each statement and choose how much it applied to you over the past week.',
+  source: 'Lovibond & Lovibond, Depression Anxiety Stress Scales. Official DASS FAQ states the questionnaire is public domain.',
+  options: ['Did not apply to me at all', 'Applied to me to some degree / some of the time', 'Applied to me considerably / a good part of the time', 'Applied to me very much / most of the time'],
+  questions: [
+    AssessmentQuestion('I found it hard to wind down.'),
+    AssessmentQuestion('I was aware of dryness of my mouth.'),
+    AssessmentQuestion('I couldn’t seem to experience any positive feeling at all.'),
+    AssessmentQuestion('I experienced breathing difficulty (e.g., excessively rapid breathing or breathlessness in the absence of physical exertion).'),
+    AssessmentQuestion('I found it difficult to work up the initiative to do things.'),
+    AssessmentQuestion('I tended to over-react to situations.'),
+    AssessmentQuestion('I experienced trembling (e.g., in the hands).'),
+    AssessmentQuestion('I felt that I was using a lot of nervous energy.'),
+    AssessmentQuestion('I was worried about situations in which I might panic and make a fool of myself.'),
+    AssessmentQuestion('I felt that I had nothing to look forward to.'),
+    AssessmentQuestion('I found myself getting agitated.'),
+    AssessmentQuestion('I found it difficult to relax.'),
+    AssessmentQuestion('I felt down-hearted and blue.'),
+    AssessmentQuestion('I was intolerant of anything that kept me from getting on with what I was doing.'),
+    AssessmentQuestion('I felt I was close to panic.'),
+    AssessmentQuestion('I was unable to become enthusiastic about anything.'),
+    AssessmentQuestion('I felt I wasn’t worth much as a person.'),
+    AssessmentQuestion('I felt that I was rather touchy.'),
+    AssessmentQuestion('I was aware of the action of my heart in the absence of physical exertion (e.g., increased heart rate or a skipped beat).'),
+    AssessmentQuestion('I felt scared without any good reason.'),
+    AssessmentQuestion('I felt that life was meaningless.'),
+  ],
+);
+
+const _gds30Questions = <AssessmentQuestion>[
+  AssessmentQuestion('Are you basically satisfied with your life?'),
+  AssessmentQuestion('Have you dropped many of your activities and interests?'),
+  AssessmentQuestion('Do you feel that your life is empty?'),
+  AssessmentQuestion('Do you often get bored?'),
+  AssessmentQuestion('Are you hopeful about the future?'),
+  AssessmentQuestion('Are you bothered by thoughts you can’t get out of your head?'),
+  AssessmentQuestion('Are you in good spirits most of the time?'),
+  AssessmentQuestion('Are you afraid that something bad is going to happen to you?'),
+  AssessmentQuestion('Do you feel happy most of the time?'),
+  AssessmentQuestion('Do you often feel helpless?'),
+  AssessmentQuestion('Do you often get restless and fidgety?'),
+  AssessmentQuestion('Do you prefer to stay at home, rather than going out and doing new things?'),
+  AssessmentQuestion('Do you frequently worry about the future?'),
+  AssessmentQuestion('Do you feel you have more problems with memory than most?'),
+  AssessmentQuestion('Do you think it is wonderful to be alive now?'),
+  AssessmentQuestion('Do you often feel downhearted and blue?'),
+  AssessmentQuestion('Do you feel pretty worthless the way you are now?'),
+  AssessmentQuestion('Do you worry a lot about the past?'),
+  AssessmentQuestion('Do you find life very exciting?'),
+  AssessmentQuestion('Is it hard for you to get started on new projects?'),
+  AssessmentQuestion('Do you feel full of energy?'),
+  AssessmentQuestion('Do you feel that your situation is hopeless?'),
+  AssessmentQuestion('Do you think that most people are better off than you are?'),
+  AssessmentQuestion('Do you frequently get upset over little things?'),
+  AssessmentQuestion('Do you frequently feel like crying?'),
+  AssessmentQuestion('Do you have trouble concentrating?'),
+  AssessmentQuestion('Do you enjoy getting up in the morning?'),
+  AssessmentQuestion('Do you prefer to avoid social gatherings?'),
+  AssessmentQuestion('Is it easy for you to make decisions?'),
+  AssessmentQuestion('Is your mind as clear as it used to be?'),
+];
+
+const _gds15Questions = <AssessmentQuestion>[
+  AssessmentQuestion('Are you basically satisfied with your life?'),
+  AssessmentQuestion('Have you dropped many of your activities and interests?'),
+  AssessmentQuestion('Do you feel that your life is empty?'),
+  AssessmentQuestion('Do you often get bored?'),
+  AssessmentQuestion('Are you in good spirits most of the time?'),
+  AssessmentQuestion('Are you afraid that something bad is going to happen to you?'),
+  AssessmentQuestion('Do you feel happy most of the time?'),
+  AssessmentQuestion('Do you often feel helpless?'),
+  AssessmentQuestion('Do you prefer to stay at home, rather than going out and doing new things?'),
+  AssessmentQuestion('Do you feel you have more problems with memory than most?'),
+  AssessmentQuestion('Do you think it is wonderful to be alive now?'),
+  AssessmentQuestion('Do you feel pretty worthless the way you are now?'),
+  AssessmentQuestion('Do you feel full of energy?'),
+  AssessmentQuestion('Do you feel that your situation is hopeless?'),
+  AssessmentQuestion('Do you think that most people are better off than you are?'),
+];
+
+const gds30 = AssessmentSpec(
+  id: 'GDS-30', title: 'GDS-30', subtitle: 'Geriatric Depression Scale • Long form',
+  minAge: 60, maxAge: 120, kind: 'yesNo',
+  instruction: 'Choose the answer that best describes how you have felt over the past week.',
+  source: 'Yesavage et al. GDS original scale is public domain; Stanford University official form.',
+  options: ['Yes', 'No'], questions: _gds30Questions,
+);
+final gds15 = AssessmentSpec(
+  id: 'GDS-15', title: 'GDS-15', subtitle: 'Geriatric Depression Scale • Short form',
+  minAge: 60, maxAge: 120, kind: 'yesNo',
+  instruction: 'Choose the answer that best describes how you have felt over the past week.',
+  source: 'Sheikh & Yesavage short form; Stanford University official form.',
+  options: ['Yes', 'No'], questions: _gds15Questions,
+);
+
+const phqA = AssessmentSpec(
+  id: 'PHQ-A', title: 'PHQ-A', subtitle: 'Adolescent depression screening',
+  minAge: 11, maxAge: 17, kind: 'four',
+  instruction: 'During the past 7 days, how often have you been bothered by each of the following symptoms?',
+  source: 'APA Severity Measure for Depression—Child Age 11–17, adapted from PHQ-A; public-domain measure.',
+  options: ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'],
+  questions: [
+    AssessmentQuestion('Feeling down, depressed, irritable, or hopeless?'),
+    AssessmentQuestion('Little interest or pleasure in doing things?'),
+    AssessmentQuestion('Trouble falling asleep, staying asleep, or sleeping too much?'),
+    AssessmentQuestion('Poor appetite, weight loss, or overeating?'),
+    AssessmentQuestion('Feeling tired, or having little energy?'),
+    AssessmentQuestion('Feeling bad about yourself—or feeling that you are a failure, or that you have let yourself or your family down?'),
+    AssessmentQuestion('Trouble concentrating on things like school work, reading, or watching TV?'),
+    AssessmentQuestion('Moving or speaking so slowly that other people could have noticed? Or the opposite—being so fidgety or restless that you were moving around a lot more than usual?'),
+    AssessmentQuestion('Thoughts that you would be better off dead, or of hurting yourself in some way?'),
+  ],
+);
+
+const _psc17Questions = <AssessmentQuestion>[
+  AssessmentQuestion('Fidgety, unable to sit still'),
+  AssessmentQuestion('Feels sad, unhappy'),
+  AssessmentQuestion('Daydreams too much'),
+  AssessmentQuestion('Refuses to share'),
+  AssessmentQuestion('Does not understand other people’s feelings'),
+  AssessmentQuestion('Feels hopeless'),
+  AssessmentQuestion('Has trouble concentrating'),
+  AssessmentQuestion('Fights with other children'),
+  AssessmentQuestion('Is down on him or herself'),
+  AssessmentQuestion('Blames others for his or her troubles'),
+  AssessmentQuestion('Seems to be having less fun'),
+  AssessmentQuestion('Does not listen to rules'),
+  AssessmentQuestion('Acts as if driven by a motor'),
+  AssessmentQuestion('Teases others'),
+  AssessmentQuestion('Worries a lot'),
+  AssessmentQuestion('Takes things that do not belong to him or her'),
+  AssessmentQuestion('Distracted easily'),
+];
+const psc17 = AssessmentSpec(
+  id: 'PSC-17', title: 'PSC-17', subtitle: 'Pediatric Symptom Checklist • Parent/caregiver',
+  minAge: 4, maxAge: 17, kind: 'three',
+  instruction: 'Please indicate how often each statement describes the child.',
+  source: 'Jellinek, Murphy, Gardner & Kelleher; PSC-17 form and scoring guidance.',
+  options: ['Never', 'Sometimes', 'Often'], questions: _psc17Questions,
+);
+const psc35 = AssessmentSpec(
+  id: 'PSC-35', title: 'PSC-35', subtitle: 'Pediatric Symptom Checklist • Parent/caregiver',
+  minAge: 4, maxAge: 16, kind: 'three',
+  instruction: 'Please mark the answer that best describes the child.',
+  source: 'Jellinek et al. Pediatric Symptom Checklist; public-use form with citation.',
+  options: ['Never', 'Sometimes', 'Often'],
+  questions: [
+    AssessmentQuestion('Complains of aches and pains'),
+    AssessmentQuestion('Spends more time alone'),
+    AssessmentQuestion('Tires easily, has little energy'),
+    AssessmentQuestion('Fidgety, unable to sit still'),
+    AssessmentQuestion('Has trouble with a teacher'),
+    AssessmentQuestion('Less interested in school'),
+    AssessmentQuestion('Acts as if driven by a motor'),
+    AssessmentQuestion('Daydreams too much'),
+    AssessmentQuestion('Distracted easily'),
+    AssessmentQuestion('Is afraid of new situations'),
+    AssessmentQuestion('Feels sad, unhappy'),
+    AssessmentQuestion('Is irritable, angry'),
+    AssessmentQuestion('Feels hopeless'),
+    AssessmentQuestion('Has trouble concentrating'),
+    AssessmentQuestion('Less interested in friends'),
+    AssessmentQuestion('Fights with other children'),
+    AssessmentQuestion('Absent from school'),
+    AssessmentQuestion('School grades dropping'),
+    AssessmentQuestion('Is down on him or herself'),
+    AssessmentQuestion('Visits the doctor with doctor finding nothing wrong'),
+    AssessmentQuestion('Has trouble sleeping'),
+    AssessmentQuestion('Worries a lot'),
+    AssessmentQuestion('Wants to be with you more than before'),
+    AssessmentQuestion('Feels he or she is bad'),
+    AssessmentQuestion('Takes unnecessary risks'),
+    AssessmentQuestion('Gets hurt frequently'),
+    AssessmentQuestion('Seems to be having less fun'),
+    AssessmentQuestion('Acts younger than children his or her age'),
+    AssessmentQuestion('Does not listen to rules'),
+    AssessmentQuestion('Does not show feelings'),
+    AssessmentQuestion('Does not understand other people’s feelings'),
+    AssessmentQuestion('Teases others'),
+    AssessmentQuestion('Blames others for his or her troubles'),
+    AssessmentQuestion('Takes things that do not belong to him or her'),
+    AssessmentQuestion('Refuses to share'),
+  ],
+);
+
+class AssessmentSuitePage extends StatefulWidget {
+  const AssessmentSuitePage({super.key, required this.age, required this.hindi,
+    required this.onStartPhq9, required this.onCompleted});
+  final int? age;
+  final bool hindi;
+  final VoidCallback onStartPhq9;
+  final AssessmentSaveCallback onCompleted;
+  @override
+  State<AssessmentSuitePage> createState() => _AssessmentSuitePageState();
+}
+
+class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
+  AssessmentSpec? selected;
+  List<int?> answers = [];
+  int questionIndex = 0;
+  Map<String, dynamic>? result;
+  bool saving = false;
+  String tr(String hi, String en) => widget.hindi ? hi : en;
+  bool eligible(AssessmentSpec spec) => widget.age != null && widget.age! >= spec.minAge && widget.age! <= spec.maxAge;
+
+  void begin(AssessmentSpec spec) => setState(() {
+    selected = spec; answers = List<int?>.filled(spec.questions.length, null);
+    questionIndex = 0; result = null;
+  });
+
+  Future<void> finish() async {
+    final spec = selected!;
+    final values = answers.cast<int>();
+    final scored = spec.score(values, widget.age!);
+    final record = <String, dynamic>{'test': spec.id, ...scored,
+      'date': DateTime.now().toIso8601String(), 'answers': values,
+      'respondent': spec.id.startsWith('PSC') ? 'parent/caregiver' : 'self'};
+    setState(() => saving = true);
+    try {
+      await widget.onCompleted(record);
+      if (mounted) setState(() { result = record; saving = false; });
+    } catch (_) {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (selected != null) return _runner();
+    return SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 920),
+      child: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 22), children: [
+        Text(tr('मानसिक स्वास्थ्य आकलन', 'Mental health assessments'),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 5),
+        Text(tr('उम्र के अनुसार उपयुक्त प्रश्नावली चुनें। सभी परिणाम शुरुआती स्क्रीनिंग हैं, निदान नहीं।',
+          'Choose an age-appropriate questionnaire. All results are preliminary screens, not diagnoses.'),
+          style: const TextStyle(color: Colors.blueGrey)),
+        const SizedBox(height: 16),
+        if (widget.age == null) _notice(tr('पहले प्रोफाइल में उम्र दर्ज करें।', 'Enter an age in Profile to see eligible assessments.')),
+        _sectionTitle(tr('वयस्क • 18+', 'Adults • 18+')),
+        _card('PHQ-9', tr('डिप्रेशन लक्षण • पिछले 2 सप्ताह', 'Depression symptoms • Past 2 weeks'),
+          tr('उपलब्ध', 'Available'), widget.age != null && widget.age! >= 18, widget.age != null && widget.age! >= 18 ? widget.onStartPhq9 : null),
+        _assessmentCard(dass21),
+        _card('BDI-II', tr('21 प्रश्न • Pearson का लाइसेंस प्राप्त आकलन', '21 items • Pearson-licensed assessment'),
+          tr('लाइसेंस जरूरी', 'License required'), false, null),
+        const SizedBox(height: 12),
+        _sectionTitle(tr('बुजुर्ग • 60+', 'Older adults • 60+')),
+        _assessmentCard(gds15), _assessmentCard(gds30),
+        const SizedBox(height: 12),
+        _sectionTitle(tr('बच्चे • 3–12', 'Children • 3–12')),
+        _card('PPSC / SWYC', tr('18–65 महीने • अभिभावक द्वारा', '18–65 months • Parent report'),
+          tr('डिजिटल अनुमति बाकी', 'Digital-use approval pending'), false, null),
+        _assessmentCard(psc35), _assessmentCard(psc17),
+        const SizedBox(height: 12),
+        _sectionTitle(tr('किशोर • 13–17', 'Adolescents • 13–17')),
+        _assessmentCard(phqA), _assessmentCard(psc17),
+        _card('SDQ', tr('भावनात्मक, व्यवहार और सामाजिक कठिनाइयाँ', 'Emotional, behavioural and social difficulties'),
+          tr('डिजिटल लाइसेंस बाकी', 'Digital license pending'), false, null),
+        _card('SCARED', tr('बच्चों और किशोरों में चिंता स्क्रीनिंग', 'Anxiety screening for children and adolescents'),
+          tr('संस्करण सत्यापन बाकी', 'Version verification pending'), false, null),
+        const SizedBox(height: 14),
+        _notice(tr('3 वर्ष के बच्चों के लिए PPSC उपयुक्त आयु-सीमा में आता है, लेकिन SWYC के डेवलपर से इलेक्ट्रॉनिक प्रशासन की अनुमति मिलने तक इसे सक्रिय नहीं किया गया है। PSC-35/17 चार वर्ष से शुरू होते हैं।',
+          'PPSC covers the preschool age range including age 3, but remains disabled until electronic-administration approval is obtained from the SWYC developers. PSC-35/17 start at age 4.')),
+        _notice(tr('BDI-II और SDQ के प्रश्न कॉपी नहीं किए गए हैं। इनके डिजिटल उपयोग की लिखित अनुमति आवश्यक है।',
+          'BDI-II and SDQ items are not copied into the app; written permission is required for digital use.')),
+        const SizedBox(height: 8),
+        Text(tr('प्रश्नावली के मूल प्रश्न अभी आधिकारिक अंग्रेज़ी शब्दों में दिखाए जाते हैं। हिंदी इंटरफेस उपलब्ध है; अनधिकृत अनुवाद से मानकीकरण प्रभावित हो सकता है।',
+          'Instrument items are currently shown in their official English wording. The surrounding interface is bilingual; unauthorized translations could affect standardization.'),
+          style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+      ]),
+    )));
+  }
+
+  Widget _sectionTitle(String text) => Padding(
+    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    child: Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+  );
+  Widget _notice(String text) => Container(
+    margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: const Color(0xFFEAF4F1), borderRadius: BorderRadius.circular(14)),
+    child: Text(text, style: const TextStyle(height: 1.4)),
+  );
+  Widget _card(String title, String subtitle, String tag, bool enabled, VoidCallback? action) =>
+    Padding(padding: const EdgeInsets.only(bottom: 9), child: Card(child: ListTile(
+      leading: CircleAvatar(
+        backgroundColor: enabled ? const Color(0x1A168C83) : Colors.blueGrey.withValues(alpha: .10),
+        child: Icon(enabled ? Icons.fact_check_outlined : Icons.lock_outline,
+          color: enabled ? const Color(0xFF168C83) : Colors.blueGrey)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(subtitle),
+      trailing: Text(tag, style: const TextStyle(fontSize: 10, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
+      onTap: action,
+    )));
+  Widget _assessmentCard(AssessmentSpec spec) {
+    final ok = eligible(spec);
+    return _card(spec.title, spec.subtitle + ' • ' + spec.questions.length.toString() + ' ' + tr('प्रश्न', 'items'),
+      widget.age == null ? tr('उम्र दर्ज करें', 'Enter age') : ok ? tr('उपलब्ध', 'Available') : tr('आयु के लिए नहीं', 'Not age-eligible'),
+      ok, ok ? () => begin(spec) : null);
+  }
+
+  Widget _runner() {
+    final spec = selected!;
+    if (result != null) return _resultPage(spec, result!);
+    final q = spec.questions[questionIndex];
+    final progress = (questionIndex + 1) / spec.questions.length;
+    return SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 820),
+      child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
+        Row(children: [
+          IconButton(onPressed: () => setState(() { selected = null; result = null; }), icon: const Icon(Icons.close)),
+          Expanded(child: Text(spec.title + ' • ' + tr('प्रश्न', 'Question') + ' ' + (questionIndex + 1).toString() + '/' + spec.questions.length.toString(),
+            style: const TextStyle(fontWeight: FontWeight.bold))),
+          Text(((progress * 100).round()).toString() + '%'),
+        ]),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 7)),
+        const SizedBox(height: 20),
+        Text(spec.instruction, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+        const SizedBox(height: 16),
+        Card(child: Padding(padding: const EdgeInsets.all(22),
+          child: Text(q.text, style: const TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700)))),
+        const SizedBox(height: 12),
+        ...List.generate(spec.options.length, (i) => Card(child: RadioListTile<int>(
+          value: i, groupValue: answers[questionIndex],
+          onChanged: (v) => setState(() => answers[questionIndex] = v),
+          title: Text(spec.options[i]),
+        ))),
+        const SizedBox(height: 16),
+        Row(children: [
+          OutlinedButton.icon(onPressed: questionIndex == 0 ? null : () => setState(() => questionIndex--),
+            icon: const Icon(Icons.arrow_back), label: Text(tr('पिछला', 'Back'))),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: answers[questionIndex] == null || saving ? null : () {
+              if (questionIndex < spec.questions.length - 1) { setState(() => questionIndex++); } else { finish(); }
+            },
+            icon: Icon(questionIndex == spec.questions.length - 1 ? Icons.check : Icons.arrow_forward),
+            label: Text(saving ? tr('सहेज रहे हैं…', 'Saving…') :
+              questionIndex == spec.questions.length - 1 ? tr('परिणाम देखें', 'See result') : tr('अगला', 'Next')),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        _notice(tr('यह प्रश्नावली निदान नहीं करती। यदि आप परेशान हैं, तो किसी योग्य पेशेवर से बात करें।',
+          'This questionnaire does not provide a diagnosis. If you are distressed, speak with a qualified professional.')),
+      ]),
+    )));
+  }
+
+  Widget _resultPage(AssessmentSpec spec, Map<String, dynamic> data) {
+    final score = data['score'] as int? ?? 0;
+    final max = data['maxScore'] as int? ?? spec.maxScore;
+    final details = data['details'] as Map?;
+    final safety = data['safetyFlag'] == true;
+    return SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 820),
+      child: ListView(padding: const EdgeInsets.all(20), children: [
+        Icon(Icons.check_circle_outline, size: 52, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: 12),
+        Text(spec.title + ' • ' + tr('परिणाम', 'Result'),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        if (spec.id != 'DASS-21') Text(score.toString() + ' / ' + max.toString(),
+          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
+        Text((data['band'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        if (details != null) ...details.entries.map((entry) {
+          final value = Map<String, dynamic>.from(entry.value as Map);
+          return Card(child: ListTile(title: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(value['score'].toString() + ' / ' + value['max'].toString() + ' • ' + value['band'].toString())));
+        }),
+        const SizedBox(height: 12),
+        _notice((data['guidance'] ?? '').toString()),
+        if (safety) Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFFFFF0E8), borderRadius: BorderRadius.circular(16)),
+          child: Text(tr(
+            'आपने खुद को नुकसान पहुँचाने या मर जाने से जुड़े विचारों की सूचना दी है। अभी किसी भरोसेमंद वयस्क/व्यक्ति को बताएं और योग्य पेशेवर से जल्द बात करें। तत्काल खतरे में अकेले न रहें; 112 या नजदीकी अस्पताल से मदद लें। Tele-MANAS: 14416।',
+            'You indicated thoughts of self-harm or being better off dead. Tell a trusted adult/person now and seek prompt professional support. If in immediate danger, do not stay alone; call 112 or go to the nearest hospital. Tele-MANAS: 14416.',
+          )),
+        ),
+        const SizedBox(height: 10),
+        Text(tr('स्रोत', 'Source') + ': ' + spec.source, style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
+        const SizedBox(height: 18),
+        FilledButton.icon(onPressed: () => setState(() { selected = null; result = null; }),
+          icon: const Icon(Icons.list_alt), label: Text(tr('अन्य आकलन चुनें', 'Choose another assessment'))),
+      ]),
+    )));
+  }
+}
