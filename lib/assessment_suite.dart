@@ -344,7 +344,19 @@ final scaredParent = AssessmentSpec(id:'SCARED-P',title:'SCARED • Parent',subt
  instruction:'For each statement, choose how true it is for your child over the past 3 months.',
  source:'Birmaher et al. (1997); SCARED 41-item parent form. Freely available; cite developers.',
  options:['Not true or hardly ever true','Somewhat true or sometimes true','Very true or often true'],
- questions:_scaredQuestions.map((q)=>AssessmentQuestion(q.text.replaceAll('When I feel frightened, it is hard for me to breathe.','When my child feels frightened, it is hard for him/her to breathe').replaceAll('I ','My child ').replaceAll('I am ','My child is ').replaceAll('I get ','My child gets ').replaceAll('I feel ','My child feels '))).toList());
+ questions:_scaredQuestions.map((q) {
+   var text = q.text;
+   text = text.replaceAll('When I feel frightened,', 'When my child feels frightened,');
+   text = text.replaceAll('I do not', 'My child does not');
+   text = text.replaceAll('I am', 'My child is');
+   text = text.replaceAll('I get', 'My child gets');
+   text = text.replaceAll('I feel', 'My child feels');
+   text = text.replaceAll('I have', 'My child has');
+   text = text.replaceAll('I follow', 'My child follows');
+   text = text.replaceAll('I worry', 'My child worries');
+   text = text.replaceAll('I ', 'My child ');
+   return AssessmentQuestion(text);
+ }).toList());
 
 const _psc17Questions = <AssessmentQuestion>[
   AssessmentQuestion('Fidgety, unable to sit still'),
@@ -453,6 +465,9 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
 
   Future<void> finish() async {
     final spec = selected!;
+    if (assessmentAge == null || answers.length != spec.questions.length || answers.any((value) => value == null)) {
+      return;
+    }
     final values = answers.cast<int>();
     final scored = spec.score(values, assessmentAge!);
     final record = <String, dynamic>{'test': spec.id, ...scored,
@@ -513,13 +528,9 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _sectionTitle(tr('बुजुर्ग • 60+', 'Older adults • 60+')),
         _assessmentCard(gds15), _assessmentCard(gds30),
         const SizedBox(height: 12),
-        _sectionTitle(tr('बच्चे • 4–12', 'Children • 4–12')),
+        _sectionTitle(tr('बच्चे और किशोर • 4–18 (उम्र के अनुसार टेस्ट)', 'Children and adolescents • 4–18 (age-appropriate tests)')),
         _assessmentCard(psc35),
-        const SizedBox(height: 12),
-        _sectionTitle(tr('बच्चे और किशोर • 4–17', 'Children and adolescents • 4–17')),
         _assessmentCard(psc17),
-        const SizedBox(height: 12),
-        _sectionTitle(tr('किशोर • 13–17', 'Adolescents • 13–17')),
         _assessmentCard(phqA),
         _assessmentCard(cesd),
         _assessmentCard(scaredChild),
@@ -623,7 +634,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
     return SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 820),
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
-        Row(children: [
+        Row(key: ValueKey('assessment-runner-${spec.id}'), children: [
           IconButton(onPressed: () => setState(() { selected = null; result = null; }), icon: const Icon(Icons.close)),
           const Icon(Icons.fact_check_outlined, color: Color(0xFF168C83)),
           const SizedBox(width: 7),

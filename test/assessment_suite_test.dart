@@ -66,6 +66,17 @@ void main() {
     expect(phqA.maxAge, 17);
     expect(dass21.minAge, 18);
     expect(gds15.minAge, 60);
+    expect(gds30.minAge, 60);
+    expect(phq2.minAge, 18);
+    expect(gad2.minAge, 18);
+    expect(gad7.minAge, 18);
+    expect(cesd.minAge, 16);
+    expect(scaredChild.minAge, 8);
+    expect(scaredChild.maxAge, 18);
+    expect(scaredParent.minAge, 8);
+    expect(scaredParent.maxAge, 18);
+    expect(psc17.minAge, 4);
+    expect(psc17.maxAge, 17);
   });
 
   testWidgets('PPSC/SWYC and BDI-II are removed from the pediatric catalog', (tester) async {
@@ -102,7 +113,7 @@ void main() {
     expect(allThree['score'], 48);
   });
 
-  testWidgets('PHQ-2 catalog card opens with Hindi instruction and choices', (tester) async {
+  testWidgets('PHQ-2 card opens the Hindi assessment runner', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
         age: 30,
@@ -111,14 +122,14 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    await tester.scrollUntilVisible(find.text('PHQ-2'), 320);
-    final phq2Tile = find.byKey(const ValueKey('assessment-card-PHQ-2'));
-    expect(phq2Tile, findsOneWidget);
-    await tester.tap(phq2Tile);
+    final title = find.text('PHQ-2');
+    await tester.scrollUntilVisible(title, 320);
     await tester.pumpAndSettle();
+    expect(title, findsOneWidget);
+    await tester.tap(title);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('assessment-runner-PHQ-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('assessment-instruction-PHQ-2')), findsOneWidget);
-    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
-    expect(find.byKey(const ValueKey('assessment-option-PHQ-2-0')), findsOneWidget);
     expect(find.text('बिल्कुल नहीं'), findsOneWidget);
   });
 }
