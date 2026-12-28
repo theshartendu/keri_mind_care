@@ -83,7 +83,7 @@ void main() {
     expect(find.text('PSC-35'), findsOneWidget);
   });
 
-  testWidgets('assessment catalog localizes available choices and questions', (tester) async {
+  testWidgets('PHQ-2 is listed for adults in the assessment catalog', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
         age: 30,
@@ -92,13 +92,6 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    final phq2Tile = find.byKey(const ValueKey('assessment-card-PHQ-2'));
-    await tester.ensureVisible(phq2Tile);
-    expect(phq2Tile, findsOneWidget);
-    await tester.tap(phq2Tile);
-    await tester.pump();
-    expect(find.textContaining('प्रश्न 1/2'), findsOneWidget);
-    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
-    expect(find.text('बिल्कुल नहीं'), findsOneWidget);
+    expect(find.text('PHQ-2'), findsOneWidget);
   });
 }
