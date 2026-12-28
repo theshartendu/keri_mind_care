@@ -449,6 +449,13 @@ class _HomeShellState extends State<HomeShell> {
       ],
       const SizedBox(height: 10),
       Text(tr('यह स्क्रीनिंग परिणाम है, चिकित्सकीय निदान नहीं।', 'This is a screening result, not a clinical diagnosis.'), style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(
+          builder: (_) => AssessmentReportPage(record: result, hindi: hi))),
+        icon: const Icon(Icons.analytics_outlined),
+        label: Text(tr('पूरा विश्लेषण देखें', 'View full analysis')),
+      ),
     ])));
   }
 
@@ -516,22 +523,30 @@ class _HomeShellState extends State<HomeShell> {
       },
     ),
     const SizedBox(height: 18),
-    section(tr('आपकी पिछली स्क्रीनिंग', 'Your previous screenings'), [
-      if ((data['history'] as List).isEmpty)
-        tr('अभी कोई रिपोर्ट सेव नहीं है।', 'No saved reports yet.')
-      else
-        ...(data['history'] as List).take(8).map((item) {
-          final record = Map<String, dynamic>.from(item as Map);
-          final details = record['details'] as Map?;
-          final summary = details == null
-              ? record['score'].toString() + '/' + (record['maxScore']?.toString() ?? '27')
-              : details.entries.map((entry) {
-                  final value = Map<String, dynamic>.from(entry.value as Map);
-                  return entry.key.toString().substring(0, 1) + ':' + value['score'].toString();
-                }).join(' ');
-          return record['test'].toString() + ' • ' + summary + ' • ' + record['date'].toString().split('T').first;
-        }),
-    ]),
+    Text(tr('आपकी पिछली स्क्रीनिंग', 'Your previous screenings'),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+    const SizedBox(height: 10),
+    if ((data['history'] as List).isEmpty)
+      Text(tr('अभी कोई रिपोर्ट सेव नहीं है।', 'No saved reports yet.'))
+    else
+      ...(data['history'] as List).take(8).map((item) {
+        final record = Map<String, dynamic>.from(item as Map);
+        final details = record['details'] as Map?;
+        final summary = details == null
+            ? record['score'].toString() + '/' + (record['maxScore']?.toString() ?? '27')
+            : details.entries.map((entry) {
+                final value = Map<String, dynamic>.from(entry.value as Map);
+                return entry.key.toString().substring(0, 1) + ':' + value['score'].toString();
+              }).join('  ');
+        return Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.assessment_outlined)),
+          title: Text(record['test'].toString() + ' • ' + summary),
+          subtitle: Text(record['date'].toString().split('T').first + ' • ' + (record['band'] ?? '').toString()),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(
+            builder: (_) => AssessmentReportPage(record: record, hindi: hi))),
+        ));
+      }),
     OutlinedButton.icon(
       onPressed: () async {
         final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
