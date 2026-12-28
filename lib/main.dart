@@ -133,6 +133,7 @@ class _HomeShellState extends State<HomeShell> {
   bool consent = false;
   int tab = 0;
   bool takingTest = false;
+  bool showLatestReport = false;
   int questionIndex = 0;
   int _phq9ParticipantAge = 18;
   List<int?> answers = List<int?>.filled(9, null);
@@ -217,6 +218,7 @@ class _HomeShellState extends State<HomeShell> {
       answers = List<int?>.filled(9, null);
       questionIndex = 0;
       takingTest = true;
+      showLatestReport = false;
       tab = 1;
       latest = null;
     });
@@ -239,6 +241,7 @@ class _HomeShellState extends State<HomeShell> {
     data['history'] = history.take(30).toList();
     latest = result;
     takingTest = false;
+    showLatestReport = true;
     await persist();
     if (mounted) setState(() {});
     if (safety && mounted) safetyDialog();
@@ -274,7 +277,9 @@ class _HomeShellState extends State<HomeShell> {
         actions: [TextButton(onPressed: () => setState(() => hi = !hi), child: Text(hi ? 'EN' : 'हिं')), const SizedBox(width: 8)],
       ),
       body: loading ? const Center(child: CircularProgressIndicator()) : Column(children: [
-        Expanded(child: takingTest ? testPage() : pages[tab]),
+        Expanded(child: takingTest ? testPage() : showLatestReport && latest != null
+          ? AssessmentReportPage(record: latest!, hindi: hi, onClose: () => setState(() { showLatestReport = false; tab = 1; }))
+          : pages[tab]),
         Padding(padding: const EdgeInsets.only(bottom: 7, top: 2), child: Text(
           'Developed by Shartendu  •  ' + tr('मन को समझें, खुद का साथ दें।', 'Understand your mind. Be kind to yourself.'),
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: Colors.blueGrey),
@@ -282,7 +287,7 @@ class _HomeShellState extends State<HomeShell> {
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (index) => setState(() { takingTest = false; tab = index; }),
+        onDestinationSelected: (index) => setState(() { takingTest = false; showLatestReport = false; tab = index; }),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: labels[0]),
           NavigationDestination(icon: const Icon(Icons.fact_check_outlined), selectedIcon: const Icon(Icons.fact_check), label: labels[1]),
@@ -359,7 +364,7 @@ class _HomeShellState extends State<HomeShell> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('आप अकेले नहीं हैं', 'You are not alone'), style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
-        Text(tr('मन को समझें,\\nखुद का साथ दें।', 'Understand your mind.\\nBe kind to yourself.'), style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
+        Text(tr('मन को समझें,\nखुद का साथ दें।', 'Understand your mind.\\nBe kind to yourself.'), style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         Text(tr('छोटा कदम भी आगे बढ़ने की शुरुआत है।', 'Even a small step can be a beginning.'), style: const TextStyle(color: Colors.white)),
         const SizedBox(height: 18),
