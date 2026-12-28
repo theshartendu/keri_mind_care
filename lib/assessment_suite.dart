@@ -481,7 +481,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
 
 
   Widget _resultPage(AssessmentSpec spec, Map<String, dynamic> data) =>
-      AssessmentReportPage(record: data, hindi: widget.hindi);}
+      AssessmentReportPage(record: data, hindi: widget.hindi, onClose: () => setState(() { selected = null; result = null; }));}
 
 
 class AssessmentReportPage extends StatelessWidget {
