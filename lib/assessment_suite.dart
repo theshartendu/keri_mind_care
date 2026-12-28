@@ -54,11 +54,10 @@ class AssessmentSpec {
         'guidance': 'A positive or elevated score needs a clinical conversation; it is not a diagnosis.'};
     }
 
-    if (id == 'PHQ-2' || id == 'GAD-2' || id == 'GAD-7') {
+    if (id == 'GAD-2' || id == 'GAD-7') {
       final score = answers.fold<int>(0,(v,a)=>v+a);
       final max = questions.length*3;
-      final band = id == 'PHQ-2' ? (score>=3?'Positive initial screen':'Below initial screening threshold')
-        : id == 'GAD-2' ? (score>=3?'Positive initial screen':'Below initial screening threshold')
+      final band = id == 'GAD-2' ? (score>=3?'Positive initial screen':'Below initial screening threshold')
         : (score<=4?'Minimal anxiety symptoms':score<=9?'Mild anxiety symptoms':score<=14?'Moderate anxiety symptoms':'Severe anxiety symptoms');
       return {'score':score,'maxScore':max,'band':band,'guidance':'Screening result only; not a diagnosis. Positive brief screens should be followed by a fuller assessment.'};
     }
@@ -252,11 +251,6 @@ const phqA = AssessmentSpec(
 );
 
 
-const phq2 = AssessmentSpec(id:'PHQ-2',title:'PHQ-2',subtitle:'Depression • Initial screen • Adults 18+',minAge:18,maxAge:120,kind:'four',
- instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
- source:'Spitzer et al.; PHQ family public domain. No permission required.',
- options:['Not at all','Several days','More than half the days','Nearly every day'],
- questions:[AssessmentQuestion('Little interest or pleasure in doing things?'),AssessmentQuestion('Feeling down, depressed, or hopeless?')]);
 final gad7 = AssessmentSpec(id:'GAD-7',title:'GAD-7',subtitle:'General anxiety • Adults 18+',minAge:18,maxAge:120,kind:'four',
  instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
  source:'Spitzer et al.; PHQ/GAD screeners public domain. No permission required.',
@@ -519,7 +513,6 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _sectionTitle(tr('वयस्क • 18+', 'Adults • 18+')),
         _card('PHQ-9', tr('डिप्रेशन लक्षण • पिछले 2 सप्ताह', 'Depression symptoms • Past 2 weeks'),
           tr('उपलब्ध', 'Available'), assessmentAge != null && assessmentAge! >= 18, assessmentAge != null && assessmentAge! >= 18 ? () => widget.onStartPhq9(assessmentAge!) : null),
-        _assessmentCard(phq2),
         _assessmentCard(gad7),
         _assessmentCard(gad2),
         _assessmentCard(dass21),
@@ -576,7 +569,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   String _localizedSubtitle(AssessmentSpec s) {
     if (!widget.hindi) return s.subtitle;
     const labels = <String,String>{
-      'DASS-21':'अवसाद • चिंता • तनाव','PHQ-2':'अवसाद • शुरुआती जाँच • वयस्क',
+      'DASS-21':'अवसाद • चिंता • तनाव',
       'GAD-2':'चिंता • शुरुआती जाँच • वयस्क','GAD-7':'सामान्यीकृत चिंता • वयस्क',
       'GDS-15':'बुजुर्गों में अवसाद की स्क्रीनिंग • संक्षिप्त प्रश्नावली',
       'GDS-30':'बुजुर्गों में अवसाद की स्क्रीनिंग • विस्तृत प्रश्नावली',
@@ -593,7 +586,6 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
     if (!widget.hindi) return s.instruction;
     const labels = <String,String>{
       'DASS-21':'हर कथन पढ़ें और चुनें कि पिछले सप्ताह यह आपके ऊपर कितना लागू हुआ।',
-      'PHQ-2':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
       'GAD-2':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
       'GAD-7':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
       'GDS-15':'वह उत्तर चुनें जो पिछले सप्ताह आपकी स्थिति का सबसे अच्छा वर्णन करता हो।',
@@ -697,7 +689,7 @@ class AssessmentReportPage extends StatelessWidget {
 
   AssessmentSpec? get spec {
     final id = record['test']?.toString();
-    for (final s in <AssessmentSpec>[phq2,gad2,gad7,cesd,scaredChild,scaredParent,dass21,gds15,gds30,phqA,psc17,psc35]) {
+    for (final s in <AssessmentSpec>[gad2,gad7,cesd,scaredChild,scaredParent,dass21,gds15,gds30,phqA,psc17,psc35]) {
       if (s.id == id) return s;
     }
     return null;
@@ -708,7 +700,7 @@ class AssessmentReportPage extends StatelessWidget {
       '0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–19 मध्यम से गंभीर • 20–27 गंभीर',
       '0–4 Minimal • 5–9 Mild • 10–14 Moderate • 15–19 Moderately severe • 20–27 Severe');
     if (id == 'CES-D') return tr('0–15 कम • 16+ स्क्रीनिंग में बढ़े हुए लक्षण; यह निदान नहीं है।','0–15 lower • 16+ elevated screen; not a diagnosis.');
-    if (id == 'PHQ-2' || id == 'GAD-2') return tr('0–2 कम • 3+ आगे विस्तृत आकलन सुझाया जाता है।','0–2 lower • 3+ follow-up assessment suggested.');
+    if (id == 'GAD-2') return tr('0–2 कम • 3+ आगे विस्तृत आकलन सुझाया जाता है।','0–2 lower • 3+ follow-up assessment suggested.');
     if (id == 'GAD-7') return tr('0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–21 गंभीर','0–4 minimal • 5–9 mild • 10–14 moderate • 15–21 severe');
     if (id.startsWith('SCARED')) return tr('कुल 25+ तथा उप-पैमाने की सीमाएँ आगे मूल्यांकन का संकेत हैं।','Total 25+ and subscale cutoffs suggest follow-up.');
     if (id == 'GDS-15') return tr('0–4 कम • 5–8 हल्का • 9–11 मध्यम • 12–15 अधिक संकेत',
