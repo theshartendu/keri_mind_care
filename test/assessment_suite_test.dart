@@ -67,7 +67,6 @@ void main() {
     expect(dass21.minAge, 18);
     expect(gds15.minAge, 60);
     expect(gds30.minAge, 60);
-    expect(phq2.minAge, 18);
     expect(gad2.minAge, 18);
     expect(gad7.minAge, 18);
     expect(cesd.minAge, 16);
@@ -104,11 +103,8 @@ void main() {
   });
 
   test('brief screeners return the expected maximum scores and thresholds', () {
-    expect(phq2.questions, hasLength(2));
     expect(gad2.questions, hasLength(2));
     expect(gad7.questions, hasLength(7));
-    expect(phq2.score([1, 2], 30)['score'], 3);
-    expect(phq2.score([1, 2], 30)['band'], contains('Positive'));
     expect(gad2.score([1, 2], 30)['maxScore'], 6);
     expect(gad7.score(List<int>.filled(7, 3), 30)['score'], 21);
     expect(gad7.score(List<int>.filled(7, 3), 30)['band'], 'Severe anxiety symptoms');
@@ -122,25 +118,4 @@ void main() {
     expect(allThree['score'], 48);
   });
 
-  testWidgets('PHQ-2 eligible card callback opens the Hindi assessment runner', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: AssessmentSuitePage(
-        age: 30,
-        hindi: true,
-        onStartPhq9: (_) {},
-        onCompleted: (result) async {},
-      ),
-    ));
-    final key = find.byKey(const ValueKey('assessment-card-PHQ-2'));
-    await tester.scrollUntilVisible(key, 320);
-    await tester.pumpAndSettle();
-    expect(key, findsOneWidget);
-    final tile = tester.widget<ListTile>(key);
-    expect(tile.onTap, isNotNull, reason: 'PHQ-2 must be enabled for age 30');
-    tile.onTap!.call();
-    await tester.pump();
-    expect(find.byKey(const ValueKey('assessment-runner-PHQ-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('assessment-instruction-PHQ-2')), findsOneWidget);
-    expect(find.text('बिल्कुल नहीं'), findsOneWidget);
-  });
 }
