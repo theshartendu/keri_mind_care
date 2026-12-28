@@ -92,12 +92,13 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    await tester.scrollUntilVisible(find.text('PHQ-2'), 250);
-    final phq2Tile = find.ancestor(of: find.text('PHQ-2'), matching: find.byType(ListTile));
+    final phq2Tile = find.byKey(const ValueKey('assessment-card-PHQ-2'));
+    await tester.ensureVisible(phq2Tile);
     expect(phq2Tile, findsOneWidget);
     await tester.tap(phq2Tile);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ'), findsOneWidget);
+    await tester.pump();
+    expect(find.textContaining('प्रश्न 1/2'), findsOneWidget);
+    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
     expect(find.text('बिल्कुल नहीं'), findsOneWidget);
   });
 }
