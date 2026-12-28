@@ -83,7 +83,26 @@ void main() {
     expect(find.text('PSC-35'), findsOneWidget);
   });
 
-  testWidgets('PHQ-2 is listed for adults in the assessment catalog', (tester) async {
+  test('brief screeners return the expected maximum scores and thresholds', () {
+    expect(phq2.questions, hasLength(2));
+    expect(gad2.questions, hasLength(2));
+    expect(gad7.questions, hasLength(7));
+    expect(phq2.score([1, 2], 30)['score'], 3);
+    expect(phq2.score([1, 2], 30)['band'], contains('Positive'));
+    expect(gad2.score([1, 2], 30)['maxScore'], 6);
+    expect(gad7.score(List<int>.filled(7, 3), 30)['score'], 21);
+    expect(gad7.score(List<int>.filled(7, 3), 30)['band'], 'Severe anxiety symptoms');
+  });
+
+  test('CES-D reverse-keyed positive items are scored in the opposite direction', () {
+    final allZero = cesd.score(List<int>.filled(20, 0), 25);
+    expect(allZero['score'], 12);
+    expect(allZero['maxScore'], 60);
+    final allThree = cesd.score(List<int>.filled(20, 3), 25);
+    expect(allThree['score'], 48);
+  });
+
+  testWidgets('PHQ-2 catalog card opens with Hindi instruction and choices', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
         age: 30,
@@ -92,6 +111,14 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    expect(find.text('PHQ-2'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('PHQ-2'), 320);
+    final phq2Tile = find.byKey(const ValueKey('assessment-card-PHQ-2'));
+    expect(phq2Tile, findsOneWidget);
+    await tester.tap(phq2Tile);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('assessment-instruction-PHQ-2')), findsOneWidget);
+    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('assessment-option-PHQ-2-0')), findsOneWidget);
+    expect(find.text('बिल्कुल नहीं'), findsOneWidget);
   });
 }
