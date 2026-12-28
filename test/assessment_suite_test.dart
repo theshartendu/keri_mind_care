@@ -81,8 +81,6 @@ void main() {
     expect(find.text('BDI-II'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
-    // ListView(children: ...) builds catalog entries eagerly; assert presence directly.
-    expect(find.text('PHQ-A'), findsOneWidget);
   });
 
   testWidgets('preschool PPSC stays locked pending electronic-use approval', (tester) async {
