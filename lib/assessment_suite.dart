@@ -485,9 +485,10 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
 
 
 class AssessmentReportPage extends StatelessWidget {
-  const AssessmentReportPage({super.key, required this.record, required this.hindi});
+  const AssessmentReportPage({super.key, required this.record, required this.hindi, this.onClose});
   final Map<String, dynamic> record;
   final bool hindi;
+  final VoidCallback? onClose;
   String tr(String h, String e) => hindi ? h : e;
 
   AssessmentSpec? get spec {
@@ -549,19 +550,30 @@ class AssessmentReportPage extends StatelessWidget {
     final answers = (record['answers'] as List?)?.map((e) => (e as num).toInt()).toList() ?? <int>[];
     final selectedSpec = spec;
     final qTexts = selectedSpec?.questions.map((q) => q.text).toList() ?? <String>[];
-    final phq9 = <String>[
+    final phq9En = <String>[
       'Little interest or pleasure in doing things','Feeling down, depressed, or hopeless',
       'Trouble falling or staying asleep, or sleeping too much','Feeling tired or having little energy',
       'Poor appetite or overeating','Feeling bad about yourself or that you are a failure',
       'Trouble concentrating on things','Moving/speaking slowly or being unusually restless',
       'Thoughts of being better off dead or of hurting yourself',
     ];
+    final phq9Hi = <String>[
+      'काम करने या पसंदीदा गतिविधियों में रुचि या आनंद कम होना',
+      'उदास, निराश या हताश महसूस करना',
+      'नींद आने में कठिनाई, नींद बीच में खुलना या बहुत अधिक सोना',
+      'थकान महसूस करना या ऊर्जा की कमी होना',
+      'भूख कम लगना या जरूरत से ज्यादा खाना',
+      'अपने बारे में बुरा महसूस करना या खुद को असफल समझना',
+      'काम, पढ़ाई, पढ़ने या टीवी देखते समय ध्यान लगाने में कठिनाई',
+      'बोलने या चलने की गति धीमी होना, या सामान्य से अधिक बेचैन रहना',
+      'मर जाने या खुद को नुकसान पहुँचाने के विचार आना',
+    ];
     final options = id == 'PHQ-9'
       ? (hindi ? ['बिल्कुल नहीं','कई दिन','आधे से अधिक दिन','लगभग हर दिन'] : ['Not at all','Several days','More than half the days','Nearly every day'])
       : (selectedSpec?.options ?? <String>[]);
-    final questions = id == 'PHQ-9' ? phq9 : qTexts;
+    final questions = id == 'PHQ-9' ? (hindi ? phq9Hi : phq9En) : (hindi ? List<String>.generate(answers.length, (i) => 'प्रश्न ' + (i + 1).toString() + ' की प्रतिक्रिया') : qTexts);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('आकलन रिपोर्ट','Assessment report'))),
+      appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: onClose ?? () => Navigator.maybePop(context)), title: Text(tr('आकलन रिपोर्ट','Assessment report'))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(id, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
@@ -581,7 +593,7 @@ class AssessmentReportPage extends StatelessWidget {
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('इस परिणाम का अर्थ और आगे क्या करें','Interpretation and what to do next'), style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 7), Text((record['guidance'] ?? '').toString(), style: const TextStyle(height: 1.45)),
+          const SizedBox(height: 7), Text(hindi ? 'यह प्रश्नावली शुरुआती स्क्रीनिंग के लिए है, निदान के लिए नहीं। स्कोर को व्यक्ति की परिस्थिति और रोजमर्रा के अनुभवों के साथ समझें।' : (record['guidance'] ?? '').toString(), style: const TextStyle(height: 1.45)),
           const SizedBox(height: 10), Text(advice(id, band, safety), style: const TextStyle(height: 1.45)),
         ]))),
         if (safety) Card(color: const Color(0xFFFFF0E8), child: Padding(padding: const EdgeInsets.all(16), child: Text(
