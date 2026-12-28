@@ -358,6 +358,69 @@ class _HomeShellState extends State<HomeShell> {
     ]),
   ));
 
+
+  void _showAssessmentGuide({
+    required String title, required String audience, required String measures,
+    required String possibleSignals, required String limitation,
+  }) {
+    showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      icon: const Icon(Icons.menu_book_rounded, color: KeRiMindCareApp.teal, size: 32),
+      title: Text(title),
+      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('किसके लिए','Who it is for'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4), Text(audience),
+        const SizedBox(height: 12),
+        Text(tr('क्या मापता है','What it measures'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4), Text(measures),
+        const SizedBox(height: 12),
+        Text(tr('किन संकेतों पर ध्यान दिलाता है','What it may indicate'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4), Text(possibleSignals),
+        const SizedBox(height: 12),
+        Text(tr('महत्वपूर्ण सीमा','Important limitation'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4), Text(limitation),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(tr('बंद करें','Close')))],
+    ));
+  }
+
+  Widget _guideCard(String id, String hiTitle, String enTitle, String hiAge, String enAge,
+      String hiMeasures, String enMeasures, String hiSignals, String enSignals) =>
+    feature(Icons.fact_check_outlined, id + ' • ' + tr(hiTitle, enTitle),
+      tr(hiAge, enAge), () => _showAssessmentGuide(
+        title: id + ' • ' + tr(hiTitle, enTitle),
+        audience: tr(hiAge, enAge),
+        measures: tr(hiMeasures, enMeasures),
+        possibleSignals: tr(hiSignals, enSignals),
+        limitation: tr('यह शुरुआती स्क्रीनिंग का साधन है, निदान नहीं। परिणाम को व्यक्ति की परिस्थिति के साथ समझें और चिंता बने रहने पर योग्य विशेषज्ञ से सलाह लें।',
+          'This is a preliminary screening tool, not a diagnosis. Interpret the result in context and consult a qualified professional if concerns persist.'),
+      ));
+
+  Widget assessmentGuideSection() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SizedBox(height: 18),
+    Text(tr('सभी टेस्ट के बारे में जानें','Know your assessments'),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+    const SizedBox(height: 5),
+    Text(tr('किस टेस्ट का क्या उद्देश्य है और वह किन पहलुओं को समझने में मदद करता है।',
+      'Learn who each assessment is for and what it is designed to explore.'),
+      style: const TextStyle(color: Colors.blueGrey)),
+    const SizedBox(height: 12),
+    _guideCard('PHQ-9','अवसाद के लक्षण','Depression symptoms','वयस्कों के लिए; पिछले दो सप्ताह के अनुभवों पर आधारित।','For adults; asks about experiences over the previous two weeks.','मनोदशा, रुचि, नींद, ऊर्जा, भूख, एकाग्रता और आत्म-हानि संबंधी विचार।','Mood, interest, sleep, energy, appetite, concentration and thoughts of self-harm.','अवसाद से जुड़े लक्षणों की गंभीरता और सुरक्षा संबंधी चिंता।','Severity of depressive symptoms and possible safety concerns.'),
+    _guideCard('PHQ-2','अवसाद की शुरुआती जाँच','Initial depression screen','वयस्कों के लिए संक्षिप्त स्क्रीनिंग।','A brief screen for adults.','रुचि/आनंद में कमी और उदासी/निराशा।','Reduced interest or pleasure and low mood or hopelessness.','आगे विस्तृत अवसाद आकलन की जरूरत का संकेत।','Whether a fuller depression assessment may be needed.'),
+    _guideCard('GAD-2','चिंता की शुरुआती जाँच','Initial anxiety screen','वयस्कों के लिए संक्षिप्त स्क्रीनिंग।','A brief screen for adults.','घबराहट और चिंता पर नियंत्रण की कठिनाई।','Nervousness and difficulty controlling worry.','आगे विस्तृत चिंता आकलन की जरूरत का संकेत।','Whether a fuller anxiety assessment may be needed.'),
+    _guideCard('GAD-7','सामान्यीकृत चिंता के लक्षण','General anxiety symptoms','वयस्कों के लिए।','For adults.','चिंता, बेचैनी, अत्यधिक चिंता और उससे जुड़ी कठिनाइयाँ।','Worry, nervousness, restlessness and related difficulties.','चिंता के लक्षणों का स्तर और आगे सहायता की जरूरत।','Level of anxiety symptoms and possible need for support.'),
+    _guideCard('DASS-21','अवसाद, चिंता और तनाव','Depression, anxiety and stress','वयस्कों के लिए।','For adults.','पिछले सप्ताह के अवसाद, चिंता और तनाव के लक्षण अलग-अलग।','Depression, anxiety and stress symptoms over the past week, reported separately.','तीनों क्षेत्रों में किसमें अधिक परेशानी हो सकती है।','Which of the three areas may be causing greater difficulty.'),
+    _guideCard('GDS-15','बुजुर्गों में मनोदशा','Mood in older adults','आमतौर पर 60 वर्ष और उससे अधिक आयु के लोगों के लिए।','Typically for adults aged 60 and older.','बुजुर्गों में उदासी, रुचि, ऊर्जा और जीवन के प्रति दृष्टिकोण।','Mood, interest, energy and outlook in older adults.','अवसाद संबंधी लक्षणों पर आगे बातचीत की जरूरत।','Whether depressive symptoms may warrant follow-up.'),
+    _guideCard('GDS-30','बुजुर्गों में मनोदशा • विस्तृत','Mood in older adults • Long form','आमतौर पर 60 वर्ष और उससे अधिक आयु के लोगों के लिए।','Typically for adults aged 60 and older.','GDS-15 की तुलना में अधिक प्रश्नों के माध्यम से मनोदशा संबंधी अनुभव।','Mood-related experiences explored with more items than GDS-15.','अवसाद संबंधी लक्षणों की विस्तृत शुरुआती पड़ताल।','A broader preliminary look at depressive symptoms.'),
+    _guideCard('PSC-17','बच्चों का व्यवहार और भावनाएँ','Child behavior and emotions','4–17 वर्ष के बच्चों के लिए; अभिभावक/देखभालकर्ता जवाब देते हैं।','For children aged 4–17; a parent or caregiver responds.','ध्यान, बाहरी व्यवहार और आंतरिक भावनात्मक कठिनाइयाँ।','Attention, externalizing behavior and internal emotional concerns.','ध्यान, व्यवहार या भावनात्मक क्षेत्र में आगे मूल्यांकन की जरूरत।','Whether attention, behavior or emotional concerns may need follow-up.'),
+    _guideCard('PSC-35','बच्चों का व्यापक व्यवहार आकलन','Broad child psychosocial screen','4–16 वर्ष के बच्चों के लिए; अभिभावक/देखभालकर्ता जवाब देते हैं।','For children aged 4–16; a parent or caregiver responds.','बच्चे के व्यवहार, भावनाओं, स्कूल और सामाजिक कामकाज से जुड़े संकेत।','Behavioral, emotional, school and social functioning concerns.','बच्चे के कामकाज में ऐसी कठिनाइयाँ जिन पर आगे चर्चा उपयोगी हो।','Difficulties in a child’s functioning that may benefit from follow-up.'),
+    _guideCard('PHQ-A','किशोरों में अवसाद के लक्षण','Adolescent depression symptoms','11–17 वर्ष के किशोरों के लिए।','For adolescents aged 11–17.','पिछले दो सप्ताह के मनोदशा, रुचि, नींद, ऊर्जा और सुरक्षा संबंधी अनुभव।','Mood, interest, sleep, energy and safety-related experiences over two weeks.','अवसाद के लक्षण और आत्म-हानि संबंधी विचारों पर तत्काल ध्यान।','Depressive symptoms and self-harm thoughts that need prompt attention.'),
+    _guideCard('CES-D','अवसाद संबंधी अनुभव','Depressive experiences','16 वर्ष और उससे अधिक आयु के लिए।','For people aged 16 and older.','पिछले सप्ताह के मनोदशा और व्यवहार संबंधी अनुभव।','Mood and behavior experiences during the previous week.','अवसाद से जुड़े लक्षणों की अधिकता का संकेत।','Possible elevation in depressive symptoms.'),
+    _guideCard('SCARED • Child','बच्चों/किशोरों की चिंता','Child/adolescent anxiety','8–18 वर्ष; बच्चा/किशोर स्वयं जवाब देता है।','Ages 8–18; completed by the child or adolescent.','घबराहट, सामान्य चिंता, अलगाव, सामाजिक चिंता और स्कूल से जुड़ी आशंकाएँ।','Panic, generalized, separation, social and school-related anxiety.','चिंता के अलग-अलग क्षेत्रों में कठिनाइयों का संकेत।','Possible difficulties across different anxiety domains.'),
+    _guideCard('SCARED • Parent','अभिभावक द्वारा चिंता आकलन','Parent-reported anxiety','8–18 वर्ष के बच्चे के अभिभावक/देखभालकर्ता के लिए।','For a parent or caregiver of a child aged 8–18.','अभिभावक की नजर से बच्चे की चिंता संबंधी प्रतिक्रियाएँ।','A parent or caregiver’s report of a child’s anxiety-related responses.','बच्चे की चिंता के क्षेत्रों पर आगे मूल्यांकन की जरूरत।','Whether a child’s anxiety concerns may need further evaluation.'),
+    const SizedBox(height: 8),
+    info(tr('ध्यान दें','Please note'), tr('ये सभी प्रश्नावलियाँ शुरुआती स्क्रीनिंग के लिए हैं। किसी भी स्कोर से अकेले बीमारी का निदान नहीं होता।','These questionnaires are for preliminary screening. No score alone establishes a diagnosis.'), Icons.info_outline),
+  ]);
+
   Widget homePage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(
       width: double.infinity, padding: const EdgeInsets.all(24),
@@ -378,6 +441,7 @@ class _HomeShellState extends State<HomeShell> {
     feature(Icons.fact_check_outlined, tr('मानसिक स्वास्थ्य आकलन', 'Mental health assessments'), tr('प्रारंभिक स्क्रीनिंग प्रश्नावली', 'Preliminary screening questionnaire'), () => setState(() => tab = 1)),
     feature(Icons.lightbulb_outline, tr('डिप्रेशन को समझें', 'Understand depression'), tr('लक्षण, कारण और सहायता के बारे में जानें', 'Learn about symptoms, causes, and support'), () => setState(() => tab = 2)),
     feature(Icons.favorite_outline, tr('MindCare सहायता केंद्र', 'MindCare support centre'), tr('घर बैठे सहायता, Self-help और Tele-MANAS', 'At-home support, self-help, and Tele-MANAS'), () => setState(() => tab = 3)),
+    assessmentGuideSection(),
     info(tr('एक जरूरी बात', 'A gentle reminder'), tr('स्कोर आपकी पहचान नहीं है। यह केवल आपके जवाबों का शुरुआती संकेत है, निदान नहीं।', 'A score does not define you. It is an initial indication based on your answers, not a diagnosis.'), Icons.info_outline),
     if (latest != null) ...[const SizedBox(height: 18), resultCard(latest!)],
   ]));
