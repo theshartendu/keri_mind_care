@@ -77,6 +77,15 @@ void main() {
     expect(scaredParent.maxAge, 18);
     expect(psc17.minAge, 4);
     expect(psc17.maxAge, 17);
+    expect(psc35.maxAge, 16);
+    expect(phqA.minAge, 11);
+    expect(phqA.maxAge, 17);
+    expect(cesd.minAge, 16);
+    expect(cesd.maxAge, 120);
+    expect(scaredChild.minAge, 8);
+    expect(scaredChild.maxAge, 18);
+    expect(scaredParent.minAge, 8);
+    expect(scaredParent.maxAge, 18);
   });
 
   testWidgets('PPSC/SWYC and BDI-II are removed from the pediatric catalog', (tester) async {
@@ -113,7 +122,7 @@ void main() {
     expect(allThree['score'], 48);
   });
 
-  testWidgets('PHQ-2 card opens the Hindi assessment runner', (tester) async {
+  testWidgets('PHQ-2 eligible card callback opens the Hindi assessment runner', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
         age: 30,
@@ -122,11 +131,13 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    final title = find.text('PHQ-2');
-    await tester.scrollUntilVisible(title, 320);
+    final key = find.byKey(const ValueKey('assessment-card-PHQ-2'));
+    await tester.scrollUntilVisible(key, 320);
     await tester.pumpAndSettle();
-    expect(title, findsOneWidget);
-    await tester.tap(title);
+    expect(key, findsOneWidget);
+    final tile = tester.widget<ListTile>(key);
+    expect(tile.onTap, isNotNull, reason: 'PHQ-2 must be enabled for age 30');
+    tile.onTap!.call();
     await tester.pump();
     expect(find.byKey(const ValueKey('assessment-runner-PHQ-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('assessment-instruction-PHQ-2')), findsOneWidget);

@@ -528,11 +528,19 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _sectionTitle(tr('बुजुर्ग • 60+', 'Older adults • 60+')),
         _assessmentCard(gds15), _assessmentCard(gds30),
         const SizedBox(height: 12),
-        _sectionTitle(tr('बच्चे और किशोर • 4–18 (उम्र के अनुसार टेस्ट)', 'Children and adolescents • 4–18 (age-appropriate tests)')),
+        _sectionTitle(tr('बच्चे • 4–16', 'Children • 4–16')),
         _assessmentCard(psc35),
+        const SizedBox(height: 10),
+        _sectionTitle(tr('बच्चे और किशोर • 4–17', 'Children and adolescents • 4–17')),
         _assessmentCard(psc17),
+        const SizedBox(height: 10),
+        _sectionTitle(tr('किशोर • 11–17', 'Adolescents • 11–17')),
         _assessmentCard(phqA),
+        const SizedBox(height: 10),
+        _sectionTitle(tr('किशोर और वयस्क • 16+', 'Adolescents and adults • 16+')),
         _assessmentCard(cesd),
+        const SizedBox(height: 10),
+        _sectionTitle(tr('बच्चे और किशोर • 8–18', 'Children and adolescents • 8–18')),
         _assessmentCard(scaredChild),
         _assessmentCard(scaredParent),
         const SizedBox(height: 14),
@@ -562,7 +570,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(subtitle),
       trailing: Text(tag, style: const TextStyle(fontSize: 10, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
-      onTap: action,
+      onTap: enabled ? action : null,
     )));
 
   String _localizedSubtitle(AssessmentSpec s) {
@@ -815,6 +823,7 @@ class AssessmentReportPage extends StatelessWidget {
   }
   String _scaredHindi(String q) {
     const m=<String,String>{
+      'When I feel frightened, it is hard for me to breathe.':'डर लगने पर मुझे साँस लेने में कठिनाई होती है।',
       'When frightened, I feel nervous.':'डर लगने पर मुझे घबराहट होती है।','I get headaches when I am at school.':'स्कूल में मुझे सिरदर्द होता है।',
       'I do not like being with people I do not know well.':'जिन लोगों को अच्छी तरह नहीं जानता/जानती, उनके साथ रहना पसंद नहीं।',
       'I get scared if I sleep away from home.':'घर से दूर सोने पर मुझे डर लगता है।','I worry about other people liking me.':'मैं चिंता करता/करती हूँ कि दूसरे लोग मुझे पसंद करेंगे या नहीं।',
