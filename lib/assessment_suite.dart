@@ -343,7 +343,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
     if (selected != null) return _runner();
     return SafeArea(child: Center(child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 920),
-      child: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 22), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 120), children: [
         Text(tr('मानसिक स्वास्थ्य आकलन', 'Mental health assessments'),
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 5),
@@ -574,7 +574,7 @@ class AssessmentReportPage extends StatelessWidget {
     final questions = id == 'PHQ-9' ? (hindi ? phq9Hi : phq9En) : (hindi ? List<String>.generate(answers.length, (i) => 'प्रश्न ' + (i + 1).toString() + ' की प्रतिक्रिया') : qTexts);
     return Scaffold(
       appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: onClose ?? () => Navigator.maybePop(context)), title: Text(tr('आकलन रिपोर्ट','Assessment report'))),
-      body: ListView(padding: const EdgeInsets.all(18), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 18, 18, 120), children: [
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(id, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           Text(tr('आकलन की आयु: ','Age assessed: ') + (record['age']?.toString() ?? '—')),
