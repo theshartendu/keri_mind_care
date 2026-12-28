@@ -93,7 +93,9 @@ void main() {
       ),
     ));
     await tester.scrollUntilVisible(find.text('PHQ-2'), 250);
-    await tester.tap(find.text('PHQ-2'));
+    final phq2Tile = find.ancestor(of: find.text('PHQ-2'), matching: find.byType(ListTile));
+    expect(phq2Tile, findsOneWidget);
+    await tester.tap(phq2Tile);
     await tester.pumpAndSettle();
     expect(find.textContaining('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ'), findsOneWidget);
     expect(find.text('बिल्कुल नहीं'), findsOneWidget);
