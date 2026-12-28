@@ -514,10 +514,6 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _assessmentCard(gds15), _assessmentCard(gds30),
         const SizedBox(height: 12),
         _sectionTitle(tr('बच्चे • 3–12', 'Children • 3–12')),
-        _card('PPSC / SWYC', tr('प्रीस्कूल विकासात्मक स्क्रीनिंग', 'Preschool developmental screening'),
-          tr('डिजिटल अनुमति बाकी', 'Electronic-use approval pending'), false, null),
-        _card('BDI-II', tr('डिप्रेशन इन्वेंटरी • उपयोग अधिकार की पुष्टि बाकी', 'Depression inventory • usage rights not yet cleared'),
-          tr('लॉक', 'Locked'), false, null),
         _assessmentCard(psc35), _assessmentCard(psc17),
         const SizedBox(height: 12),
         _sectionTitle(tr('किशोर • 13–17', 'Adolescents • 13–17')),
@@ -529,8 +525,8 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _notice(tr('3 वर्ष के बच्चों के लिए PPSC उपयुक्त आयु-सीमा में आता है, लेकिन SWYC के डेवलपर से इलेक्ट्रॉनिक प्रशासन की अनुमति मिलने तक इसे सक्रिय नहीं किया गया है। PSC-35/17 चार वर्ष से शुरू होते हैं।',
           'PPSC covers the preschool age range including age 3, but remains disabled until electronic-administration approval is obtained from the SWYC developers. PSC-35/17 start at age 4.')),
         const SizedBox(height: 8),
-        Text(tr('प्रश्नावली के मूल प्रश्न अभी आधिकारिक अंग्रेज़ी शब्दों में दिखाए जाते हैं। हिंदी इंटरफेस उपलब्ध है; अनधिकृत अनुवाद से मानकीकरण प्रभावित हो सकता है।',
-          'Instrument items are currently shown in their official English wording. The surrounding interface is bilingual; unauthorized translations could affect standardization.'),
+        Text(tr('हिंदी प्रश्न सरल भाषा में दिए गए हैं। ये अनुवाद आधिकारिक रूप से मान्य संस्करण का विकल्प नहीं हैं; परिणाम को सावधानी से समझें।',
+          'Hindi wording is provided as a plain-language translation, not as an officially validated version. Interpret results with care.'),
           style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
       ]),
     )));
@@ -556,9 +552,64 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       trailing: Text(tag, style: const TextStyle(fontSize: 10, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
       onTap: action,
     )));
+
+  String _localizedSubtitle(AssessmentSpec s) {
+    if (!widget.hindi) return s.subtitle;
+    const labels = <String,String>{
+      'DASS-21':'अवसाद • चिंता • तनाव','PHQ-2':'अवसाद • शुरुआती जाँच • वयस्क',
+      'GAD-2':'चिंता • शुरुआती जाँच • वयस्क','GAD-7':'सामान्यीकृत चिंता • वयस्क',
+      'GDS-15':'बुजुर्गों में अवसाद की स्क्रीनिंग • संक्षिप्त प्रश्नावली',
+      'GDS-30':'बुजुर्गों में अवसाद की स्क्रीनिंग • विस्तृत प्रश्नावली',
+      'PHQ-A':'किशोरों में अवसाद की स्क्रीनिंग','CES-D':'अवसाद संबंधी लक्षण • किशोर और वयस्क',
+      'SCARED-C':'चिंता • बच्चे की स्वयं की रिपोर्ट • आयु 8–18',
+      'SCARED-P':'चिंता • अभिभावक की रिपोर्ट • आयु 8–18',
+      'PSC-17':'बाल व्यवहार चेकलिस्ट • अभिभावक/देखभालकर्ता',
+      'PSC-35':'बाल व्यवहार चेकलिस्ट • अभिभावक/देखभालकर्ता',
+    };
+    return labels[s.id] ?? s.subtitle;
+  }
+
+  String _localizedInstruction(AssessmentSpec s) {
+    if (!widget.hindi) return s.instruction;
+    const labels = <String,String>{
+      'DASS-21':'हर कथन पढ़ें और चुनें कि पिछले सप्ताह यह आपके ऊपर कितना लागू हुआ।',
+      'PHQ-2':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
+      'GAD-2':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
+      'GAD-7':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
+      'GDS-15':'वह उत्तर चुनें जो पिछले सप्ताह आपकी स्थिति का सबसे अच्छा वर्णन करता हो।',
+      'GDS-30':'वह उत्तर चुनें जो पिछले सप्ताह आपकी स्थिति का सबसे अच्छा वर्णन करता हो।',
+      'PHQ-A':'पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?',
+      'CES-D':'पिछले सप्ताह आपने कितनी बार ऐसा महसूस किया या ऐसा व्यवहार किया?',
+      'SCARED-C':'हर कथन के लिए चुनें कि पिछले 3 महीनों में यह आपके लिए कितना सही रहा।',
+      'SCARED-P':'हर कथन के लिए चुनें कि पिछले 3 महीनों में यह आपके बच्चे के लिए कितना सही रहा।',
+      'PSC-17':'बताएँ कि प्रत्येक कथन बच्चे का कितनी बार वर्णन करता है।',
+      'PSC-35':'वह उत्तर चुनें जो बच्चे का सबसे अच्छा वर्णन करता हो।',
+    };
+    return labels[s.id] ?? s.instruction;
+  }
+
+  String _localizedOption(String id, String option) {
+    if (!widget.hindi) return option;
+    const common = <String,String>{
+      'Not at all':'बिल्कुल नहीं','Several days':'कई दिन','More than half the days':'आधे से अधिक दिन',
+      'Nearly every day':'लगभग हर दिन','Yes':'हाँ','No':'नहीं','Never':'कभी नहीं',
+      'Sometimes':'कभी-कभी','Often':'अक्सर','Not true or hardly ever true':'सही नहीं या बहुत कम सही',
+      'Somewhat true or sometimes true':'कुछ हद तक सही या कभी-कभी सही','Very true or often true':'बिल्कुल सही या अक्सर सही',
+      'Did not apply to me at all':'बिल्कुल लागू नहीं हुआ',
+      'Applied to me to some degree / some of the time':'कुछ हद तक या कुछ समय के लिए लागू हुआ',
+      'Applied to me considerably / a good part of the time':'काफी हद तक या अधिकतर समय लागू हुआ',
+      'Applied to me very much / most of the time':'बहुत अधिक या लगभग पूरे समय लागू हुआ',
+      'Rarely or none of the time (less than 1 day)':'बहुत कम या बिल्कुल नहीं (1 दिन से कम)',
+      'Some or a little of the time (1–2 days)':'कुछ समय (1–2 दिन)',
+      'Occasionally or a moderate amount (3–4 days)':'कभी-कभी या मध्यम मात्रा में (3–4 दिन)',
+      'Most or all of the time (5–7 days)':'अधिकतर या पूरे समय (5–7 दिन)',
+    };
+    return common[option] ?? option;
+  }
+
   Widget _assessmentCard(AssessmentSpec spec) {
     final ok = eligible(spec);
-    return _card(spec.title, spec.subtitle + ' • ' + spec.questions.length.toString() + ' ' + tr('प्रश्न', 'items'),
+    return _card(spec.title, _localizedSubtitle(spec) + ' • ' + spec.questions.length.toString() + ' ' + tr('प्रश्न', 'items'),
       assessmentAge == null ? tr('उम्र चुनें', 'Select age') : ok ? tr('उपलब्ध', 'Available') : tr('आयु के लिए नहीं', 'Not age-eligible'),
       ok, ok ? () => begin(spec) : null);
   }
@@ -573,21 +624,23 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
         Row(children: [
           IconButton(onPressed: () => setState(() { selected = null; result = null; }), icon: const Icon(Icons.close)),
+          const Icon(Icons.fact_check_outlined, color: Color(0xFF168C83)),
+          const SizedBox(width: 7),
           Expanded(child: Text(spec.title + ' • ' + tr('प्रश्न', 'Question') + ' ' + (questionIndex + 1).toString() + '/' + spec.questions.length.toString(),
             style: const TextStyle(fontWeight: FontWeight.bold))),
           Text(((progress * 100).round()).toString() + '%'),
         ]),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 7)),
         const SizedBox(height: 20),
-        Text(spec.instruction, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+        Text(_localizedInstruction(spec), style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
         const SizedBox(height: 16),
         Card(child: Padding(padding: const EdgeInsets.all(22),
-          child: Text(q.text, style: const TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700)))),
+          child: Text(widget.hindi ? AssessmentReportPage(record: {'test': spec.id}, hindi: true)._hiQuestion(spec.id, q.text) : q.text, style: const TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700)))),
         const SizedBox(height: 12),
         ...List.generate(spec.options.length, (i) => Card(child: RadioListTile<int>(
           value: i, groupValue: answers[questionIndex],
           onChanged: (v) => setState(() => answers[questionIndex] = v),
-          title: Text(spec.options[i]),
+          title: Text(_localizedOption(spec.id, spec.options[i])),
         ))),
         const SizedBox(height: 16),
         Row(children: [
