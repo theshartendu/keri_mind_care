@@ -479,28 +479,6 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
     )));
   }
 
-  String _analysis(AssessmentSpec spec, Map<String, dynamic> data) {
-    final band = (data['band'] ?? '').toString().toLowerCase();
-    final score = data['score'] as int? ?? 0;
-    final safety = data['safetyFlag'] == true;
-    if (safety) return tr(
-      'आपके जवाब में सुरक्षा से जुड़ा संकेत मिला है। इसे गंभीरता से लें और अभी किसी भरोसेमंद व्यक्ति को बताकर योग्य मानसिक-स्वास्थ्य विशेषज्ञ से जल्द संपर्क करें।',
-      'Your answers include a safety concern. Please take it seriously, tell someone you trust now, and contact a qualified mental-health professional promptly.');
-    if (spec.id == 'DASS-21') return tr(
-      'DASS-21 में अवसाद, चिंता और तनाव के तीन अलग-अलग स्कोर देखें। जिस क्षेत्र का स्तर अधिक है, उसी पर पेशेवर के साथ बातचीत करना उपयोगी होगा।',
-      'DASS-21 has three separate scores: depression, anxiety and stress. Focus on the areas with higher levels when discussing the result with a professional.');
-    if (band.contains('minimal') || band.contains('below screening') || band.contains('normal') || band.contains('lower symptom') || band.contains('below threshold')) {
-      return tr(
-        'इस स्क्रीनिंग में अभी कम लक्षण/सीमा से नीचे का संकेत मिला है। अपनी दिनचर्या, नींद, गतिविधि और भरोसेमंद लोगों से बातचीत जारी रखें। परेशानी बनी रहे तो मदद लेना बिल्कुल ठीक है।',
-        'This screening currently indicates a lower symptom level or a score below the screening threshold. Keep up supportive routines, sleep, activity and connection with trusted people. It is always okay to seek help if concerns persist.');
-    }
-    if (band.contains('mild')) return tr(
-      'कुछ हल्के लक्षण दिखाई दे रहे हैं। नियमित नींद, हल्की शारीरिक गतिविधि, रोजमर्रा का छोटा लक्ष्य और किसी भरोसेमंद व्यक्ति से बात करना मददगार हो सकता है। लक्षण बने रहें या बढ़ें तो विशेषज्ञ से सलाह लें।',
-      'Some mild symptoms are indicated. Regular sleep, gentle activity, a small daily goal and talking with someone you trust may help. Seek professional advice if symptoms persist or worsen.');
-    return tr(
-      'स्क्रीनिंग में आगे मूल्यांकन की जरूरत का संकेत मिला है। यह निदान नहीं है और इसका अर्थ यह नहीं कि सुधार संभव नहीं है। योग्य डॉक्टर/मानसिक-स्वास्थ्य विशेषज्ञ से परिणाम साझा करें और सहायता लेने में देर न करें।',
-      'The screening suggests that further evaluation may be helpful. This is not a diagnosis, and it does not mean improvement is out of reach. Share the result with a qualified clinician or mental-health professional and seek support.');
-  }
 
   Widget _resultPage(AssessmentSpec spec, Map<String, dynamic> data) =>
       AssessmentReportPage(record: data, hindi: widget.hindi);}
