@@ -68,7 +68,7 @@ void main() {
     expect(gds15.minAge, 60);
   });
 
-  testWidgets('age-appropriate assessments are shown in the bilingual catalog', (tester) async {
+  testWidgets('PPSC/SWYC and BDI-II are removed from the pediatric catalog', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
         age: 12,
@@ -77,23 +77,26 @@ void main() {
         onCompleted: (result) async {},
       ),
     ));
-    await tester.scrollUntilVisible(find.text('BDI-II'), 250);
-    expect(find.text('BDI-II'), findsOneWidget);
+    expect(find.text('PPSC / SWYC'), findsNothing);
+    expect(find.text('BDI-II'), findsNothing);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
+    expect(find.text('बाल व्यवहार चेकलिस्ट • अभिभावक/देखभालकर्ता'), findsWidgets);
   });
 
-  testWidgets('preschool PPSC stays locked pending electronic-use approval', (tester) async {
+  testWidgets('assessment catalog localizes available choices and questions', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: AssessmentSuitePage(
-        age: 3,
+        age: 30,
         hindi: true,
         onStartPhq9: (_) {},
         onCompleted: (result) async {},
       ),
     ));
-    await tester.scrollUntilVisible(find.text('PPSC / SWYC'), 350);
-    expect(find.text('PPSC / SWYC'), findsOneWidget);
-    expect(find.text('डिजिटल अनुमति बाकी'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('PHQ-2'), 250);
+    await tester.tap(find.text('PHQ-2'));
+    await tester.pumpAndSettle();
+    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
+    expect(find.text('बिल्कुल नहीं'), findsOneWidget);
   });
 }
