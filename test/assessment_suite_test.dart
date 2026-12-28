@@ -73,7 +73,7 @@ void main() {
       home: AssessmentSuitePage(
         age: 12,
         hindi: true,
-        onStartPhq9: () {},
+        onStartPhq9: (_) {},
         onCompleted: (result) async {},
       ),
     ));
@@ -90,7 +90,7 @@ void main() {
       home: AssessmentSuitePage(
         age: 3,
         hindi: true,
-        onStartPhq9: () {},
+        onStartPhq9: (_) {},
         onCompleted: (result) async {},
       ),
     ));
