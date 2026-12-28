@@ -559,3 +559,132 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
     )));
   }
 }
+
+
+class AssessmentReportPage extends StatelessWidget {
+  const AssessmentReportPage({super.key, required this.record, required this.hindi});
+  final Map<String, dynamic> record;
+  final bool hindi;
+  String tr(String h, String e) => hindi ? h : e;
+
+  AssessmentSpec? get spec {
+    final id = record['test']?.toString();
+    for (final s in <AssessmentSpec>[dass21, gds15, gds30, phqA, psc17, psc35]) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  String ranges(String id) {
+    if (id == 'PHQ-9' || id == 'PHQ-A') return tr(
+      '0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–19 मध्यम से गंभीर • 20–27 गंभीर',
+      '0–4 Minimal • 5–9 Mild • 10–14 Moderate • 15–19 Moderately severe • 20–27 Severe');
+    if (id == 'GDS-15') return tr('0–4 कम • 5–8 हल्का • 9–11 मध्यम • 12–15 अधिक संकेत',
+      '0–4 Lower • 5–8 Mild • 9–11 Moderate • 12–15 Higher indication');
+    if (id == 'GDS-30') return tr('0–9 कम • 10–19 बढ़े हुए • 20–30 अधिक लक्षण',
+      '0–9 Lower • 10–19 Elevated • 20–30 Higher symptoms');
+    if (id == 'PSC-17') return tr('कुल 15+, Attention 7+, Externalizing 7+ या Internalizing 5+ पर आगे मूल्यांकन सुझाया जाता है।',
+      'Follow-up is suggested at total 15+, Attention 7+, Externalizing 7+ or Internalizing 5+.');
+    if (id == 'PSC-35') return tr('आयु 4–5: सीमा 24/62 • आयु 6+: सीमा 28/70।',
+      'Ages 4–5: cutoff 24/62 • Ages 6+: cutoff 28/70.');
+    if (id == 'DASS-21') return tr(
+      'अवसाद: 0–9 सामान्य, 10–13 हल्का, 14–20 मध्यम, 21–27 गंभीर, 28+ अत्यधिक गंभीर। चिंता: 0–7 सामान्य, 8–9 हल्का, 10–14 मध्यम, 15–19 गंभीर, 20+ अत्यधिक गंभीर। तनाव: 0–14 सामान्य, 15–18 हल्का, 19–25 मध्यम, 26–33 गंभीर, 34+ अत्यधिक गंभीर।',
+      'Depression: 0–9 Normal, 10–13 Mild, 14–20 Moderate, 21–27 Severe, 28+ Extremely severe. Anxiety: 0–7 Normal, 8–9 Mild, 10–14 Moderate, 15–19 Severe, 20+ Extremely severe. Stress: 0–14 Normal, 15–18 Mild, 19–25 Moderate, 26–33 Severe, 34+ Extremely severe.');
+    return tr('यह स्कोर केवल शुरुआती स्क्रीनिंग संकेत है।', 'This score is a preliminary screening indicator only.');
+  }
+
+  String advice(String id, String band, bool safety) {
+    if (safety) return tr(
+      'सुरक्षा सबसे पहले: अभी अकेले न रहें। किसी भरोसेमंद व्यक्ति को बताएं और आज ही योग्य मानसिक-स्वास्थ्य विशेषज्ञ/डॉक्टर से संपर्क करें। तत्काल खतरे में 112 या नजदीकी अस्पताल जाएँ। Tele-MANAS 14416 पर 24×7 सहायता उपलब्ध है।',
+      'Safety first: do not stay alone. Tell someone you trust and contact a qualified mental-health professional or doctor today. If in immediate danger, call 112 or go to a nearby hospital. Tele-MANAS 14416 is available 24×7.');
+    final b = band.toLowerCase();
+    if (id == 'DASS-21') return tr(
+      'अवसाद, चिंता और तनाव के तीनों स्कोर अलग-अलग देखें। अधिक स्कोर वाले क्षेत्र पर क्लिनिकल साइकोलॉजिस्ट/मनोचिकित्सक से चर्चा करें। नियमित नींद, हल्की सैर, धीमी साँस और तनाव के कारण लिखना सहायक हो सकता है।',
+      'Review depression, anxiety and stress separately. Discuss higher-scoring areas with a clinical psychologist or psychiatrist. Regular sleep, gentle walks, slow breathing and noting stressors may help.');
+    if (b.contains('minimal') || b.contains('below') || b.contains('normal') || b.contains('lower') || b.contains('न्यूनतम')) return tr(
+      'इस स्क्रीनिंग में कम लक्षण/सीमा से नीचे का संकेत है। नियमित नींद, संतुलित भोजन, शारीरिक गतिविधि, सामाजिक जुड़ाव और पसंदीदा काम जारी रखें। परेशानी बनी रहे तो सहायता लें।',
+      'This screening indicates a lower symptom level or a score below threshold. Maintain regular sleep, balanced meals, physical activity, social connection and enjoyable activities. Seek help if concerns persist.');
+    if (b.contains('mild') || b.contains('हल्का')) return tr(
+      'अगले 2 सप्ताह छोटे कदम आजमाएँ: नियमित सोने-जागने का समय, रोज 20–30 मिनट हल्की गतिविधि, दिन के 1–2 छोटे लक्ष्य और भरोसेमंद व्यक्ति से खुलकर बात। शराब/नशे से बचें। लक्षण बने रहें, बढ़ें या कामकाज प्रभावित करें तो डॉक्टर/क्लिनिकल साइकोलॉजिस्ट से मिलें।',
+      'For 2 weeks try small steps: regular sleep/wake times, 20–30 minutes of gentle activity daily, 1–2 small goals, and an honest conversation with someone you trust. Avoid alcohol/drugs. If symptoms persist, worsen or affect daily life, see a doctor or clinical psychologist.');
+    if (b.contains('moderate') || b.contains('मध्यम')) return tr(
+      'केवल Self-help पर निर्भर न रहें। आने वाले दिनों में क्लिनिकल साइकोलॉजिस्ट, मनोचिकित्सक या डॉक्टर से अपॉइंटमेंट लें। दिनचर्या सरल रखें, काम छोटे हिस्सों में बाँटें और भरोसेमंद व्यक्ति को बताएँ।',
+      'Do not rely on self-help alone. Arrange an appointment in the coming days with a clinical psychologist, psychiatrist or doctor. Keep routines simple, break tasks into small steps and tell someone you trust.');
+    return tr(
+      'जल्द पेशेवर मूल्यांकन जरूरी है। डॉक्टर, मनोचिकित्सक या क्लिनिकल साइकोलॉजिस्ट से शीघ्र संपर्क करें। किसी भरोसेमंद व्यक्ति को साथ रखें। दवा स्वयं शुरू या बंद न करें। सुरक्षा संबंधी विचार हों तो तुरंत सहायता लें।',
+      'Prompt professional assessment is important. Contact a doctor, psychiatrist or clinical psychologist soon and ask someone you trust to accompany you. Do not start or stop medication on your own. Seek immediate help for safety concerns.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = record['test']?.toString() ?? 'Assessment';
+    final score = record['score'] as int? ?? 0;
+    final max = record['maxScore'] as int? ?? (id == 'PHQ-9' ? 27 : 0);
+    final band = (record['band'] ?? '').toString();
+    final safety = record['safetyFlag'] == true;
+    final details = record['details'] as Map?;
+    final answers = (record['answers'] as List?)?.map((e) => (e as num).toInt()).toList() ?? <int>[];
+    final selectedSpec = spec;
+    final qTexts = selectedSpec?.questions.map((q) => q.text).toList() ?? <String>[];
+    final phq9 = <String>[
+      'Little interest or pleasure in doing things','Feeling down, depressed, or hopeless',
+      'Trouble falling or staying asleep, or sleeping too much','Feeling tired or having little energy',
+      'Poor appetite or overeating','Feeling bad about yourself or that you are a failure',
+      'Trouble concentrating on things','Moving/speaking slowly or being unusually restless',
+      'Thoughts of being better off dead or of hurting yourself',
+    ];
+    final options = id == 'PHQ-9'
+      ? (hindi ? ['बिल्कुल नहीं','कई दिन','आधे से अधिक दिन','लगभग हर दिन'] : ['Not at all','Several days','More than half the days','Nearly every day'])
+      : (selectedSpec?.options ?? <String>[]);
+    final questions = id == 'PHQ-9' ? phq9 : qTexts;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('आकलन रिपोर्ट','Assessment report'))),
+      body: ListView(padding: const EdgeInsets.all(18), children: [
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(id, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+          Text(tr('आकलन की आयु: ','Age assessed: ') + (record['age']?.toString() ?? '—')),
+          Text(tr('तिथि: ','Date: ') + (record['date'] ?? '').toString().split('T').first),
+          if (details == null) Text(score.toString() + ' / ' + max.toString(), style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900)),
+          Text(band, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        ]))),
+        if (details != null) ...details.entries.map((entry) {
+          final v = Map<String, dynamic>.from(entry.value as Map);
+          return Card(child: ListTile(title: Text(entry.key.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(v['score'].toString() + ' / ' + v['max'].toString() + ' • ' + v['band'].toString())));
+        }),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('स्कोर की श्रेणियाँ','Score ranges'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 7), Text(ranges(id), style: const TextStyle(height: 1.45)),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('इस परिणाम का अर्थ और आगे क्या करें','Interpretation and what to do next'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 7), Text((record['guidance'] ?? '').toString(), style: const TextStyle(height: 1.45)),
+          const SizedBox(height: 10), Text(advice(id, band, safety), style: const TextStyle(height: 1.45)),
+        ]))),
+        if (safety) Card(color: const Color(0xFFFFF0E8), child: Padding(padding: const EdgeInsets.all(16), child: Text(
+          tr('प्रश्न 9 का उत्तर सुरक्षा से जुड़ा संकेत है। अभी किसी भरोसेमंद व्यक्ति को बताएं। तत्काल खतरे में 112 या नजदीकी अस्पताल से मदद लें। Tele-MANAS: 14416।',
+             'The answer to item 9 is a safety signal. Tell someone you trust now. If in immediate danger call 112 or go to a nearby hospital. Tele-MANAS: 14416.')))),
+        if (answers.isNotEmpty) Card(child: ExpansionTile(
+          title: Text(tr('आपके दिए गए जवाब','Your responses')),
+          subtitle: Text(tr('किस प्रश्न पर क्या चुना था देखें','Review each selected response')),
+          children: List.generate(answers.length, (i) {
+            final question = i < questions.length ? questions[i] : tr('प्रश्न ','Question ') + (i + 1).toString();
+            final answer = answers[i];
+            final answerText = answer >= 0 && answer < options.length ? options[answer] : answer.toString();
+            return ListTile(dense: true,
+              leading: Icon(answer > 0 ? Icons.info_outline : Icons.check_circle_outline,
+                color: answer > 0 ? Colors.deepOrange : Colors.teal),
+              title: Text((i + 1).toString() + '. ' + question),
+              subtitle: Text(tr('चुना गया जवाब: ','Selected: ') + answerText));
+          }),
+        )),
+        Card(color: Theme.of(context).colorScheme.secondaryContainer, child: Padding(padding: const EdgeInsets.all(16), child: Text(
+          tr('आपका स्कोर आपकी पहचान नहीं है। मदद माँगना समझदारी और साहस का कदम है। यह रिपोर्ट स्क्रीनिंग के लिए है, निदान के लिए नहीं।',
+             'Your score does not define you. Asking for support is wise and courageous. This report is for screening, not diagnosis.')))),
+        Text(tr('विशेषज्ञ से मिलें: लक्षण बने रहें, बढ़ें, रोजमर्रा के काम प्रभावित हों या सुरक्षा की चिंता हो तो योग्य डॉक्टर/क्लिनिकल साइकोलॉजिस्ट/मनोचिकित्सक से मिलें। बच्चों के लिए बाल रोग विशेषज्ञ या बाल मानसिक-स्वास्थ्य विशेषज्ञ से सलाह लें।',
+          'Meet a qualified doctor, clinical psychologist or psychiatrist if symptoms persist, worsen, affect daily life or raise safety concerns. For children, consult a pediatrician or child mental-health professional.'),
+          style: const TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4)),
+      ]),
+    );
+  }
+}
