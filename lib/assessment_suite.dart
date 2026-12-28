@@ -267,13 +267,32 @@ const gad2 = AssessmentSpec(id:'GAD-2',title:'GAD-2',subtitle:'Anxiety • Initi
  source:'Kroenke et al.; abbreviated GAD public-domain screener.',
  options:['Not at all','Several days','More than half the days','Nearly every day'],
  questions:[AssessmentQuestion('Feeling nervous, anxious, or on edge?'),AssessmentQuestion('Not being able to stop or control worrying?')]);
-const cesd = AssessmentSpec(id:'CES-D',title:'CES-D',subtitle:'Depressive symptoms • Adolescents 16+ and adults',minAge:16,maxAge:120,kind:'four',
+final cesd = AssessmentSpec(id:'CES-D',title:'CES-D',subtitle:'Depressive symptoms • Adolescents 16+ and adults',minAge:16,maxAge:120,kind:'four',
  instruction:'During the past week, how often did you feel or behave this way?',
  source:'Radloff (1977). 20-item CES-D is public domain; cite original publication.',
  options:['Rarely or none of the time (less than 1 day)','Some or a little of the time (1–2 days)','Occasionally or a moderate amount (3–4 days)','Most or all of the time (5–7 days)'],
- questions:<String>[
- 'I was bothered by things that usually do not bother me.','I did not feel like eating; my appetite was poor.','I felt that I could not shake off the blues even with help from my family or friends.','I felt that I was just as good as other people.','I had trouble keeping my mind on what I was doing.','I felt depressed.','I felt that everything I did was an effort.','I felt hopeful about the future.','I thought my life had been a failure.','I felt fearful.','My sleep was restless.','I was happy.','I talked less than usual.','I felt lonely.','People were unfriendly.','I enjoyed life.','I had crying spells.','I felt sad.','I felt that people disliked me.','I could not get going.'
- ].map(AssessmentQuestion.new).toList());
+ questions: [
+    AssessmentQuestion('I was bothered by things that usually do not bother me.'),
+    AssessmentQuestion('I did not feel like eating; my appetite was poor.'),
+    AssessmentQuestion('I felt that I could not shake off the blues even with help from my family or friends.'),
+    AssessmentQuestion('I felt that I was just as good as other people.'),
+    AssessmentQuestion('I had trouble keeping my mind on what I was doing.'),
+    AssessmentQuestion('I felt depressed.'),
+    AssessmentQuestion('I felt that everything I did was an effort.'),
+    AssessmentQuestion('I felt hopeful about the future.'),
+    AssessmentQuestion('I thought my life had been a failure.'),
+    AssessmentQuestion('I felt fearful.'),
+    AssessmentQuestion('My sleep was restless.'),
+    AssessmentQuestion('I was happy.'),
+    AssessmentQuestion('I talked less than usual.'),
+    AssessmentQuestion('I felt lonely.'),
+    AssessmentQuestion('People were unfriendly.'),
+    AssessmentQuestion('I enjoyed life.'),
+    AssessmentQuestion('I had crying spells.'),
+    AssessmentQuestion('I felt sad.'),
+    AssessmentQuestion('I felt that people disliked me.'),
+    AssessmentQuestion('I could not get going.'),
+  ]);
 const _scaredQuestions = <AssessmentQuestion>[
  'When I feel frightened, it is hard for me to breathe.','I get headaches when I am at school.','I do not like being with people I do not know well.','I get scared if I sleep away from home.','I worry about other people liking me.','When frightened, I feel like passing out.','I am nervous.','I follow my mother or father wherever they go.','People tell me that I look nervous.','I feel nervous with people I do not know well.','I get stomachaches at school.','When frightened, I feel like I am going crazy.','I worry about sleeping alone.','I worry about being as good as other children.','When frightened, I feel like things are not real.','I have nightmares about something bad happening to my parents.','I worry about going to school.','When frightened, my heart beats fast.','I get shaky.','I have nightmares about something bad happening to me.','I worry about things working out for me.','When frightened, I sweat a lot.','I am a worrier.','I get really frightened for no reason at all.','I am afraid to be alone in the house.','It is hard for me to talk with people I do not know well.','When frightened, I feel like I am choking.','People tell me that I worry too much.','I do not like to be away from my family.','I am afraid of having anxiety (or panic) attacks.','I worry that something bad might happen to my parents.','I feel shy with people I do not know well.','I worry about what is going to happen in the future.','When frightened, I feel like throwing up.','I worry about how well I do things.','I am scared to go to school.','I worry about things that have already happened.','When frightened, I feel dizzy.','I feel nervous when I am with other children or adults and I have to do something while they watch me.','I feel nervous when I am going to parties or places where there will be people I do not know well.','I am shy.'
 ].map(AssessmentQuestion.new);
