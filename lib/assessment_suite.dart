@@ -53,6 +53,41 @@ class AssessmentSpec {
       return {'score': score, 'maxScore': questions.length, 'band': band,
         'guidance': 'A positive or elevated score needs a clinical conversation; it is not a diagnosis.'};
     }
+
+    if (id == 'PHQ-2' || id == 'GAD-2' || id == 'GAD-7') {
+      final score = answers.fold<int>(0,(v,a)=>v+a);
+      final max = questions.length*3;
+      final band = id == 'PHQ-2' ? (score>=3?'Positive initial screen':'Below initial screening threshold')
+        : id == 'GAD-2' ? (score>=3?'Positive initial screen':'Below initial screening threshold')
+        : (score<=4?'Minimal anxiety symptoms':score<=9?'Mild anxiety symptoms':score<=14?'Moderate anxiety symptoms':'Severe anxiety symptoms');
+      return {'score':score,'maxScore':max,'band':band,'guidance':'Screening result only; not a diagnosis. Positive brief screens should be followed by a fuller assessment.'};
+    }
+    if (id == 'CES-D') {
+      const reverse = <int>{3,7,11,15}; // zero-based positively worded items 4,8,12,16
+      final score = answers.asMap().entries.fold<int>(0,(v,e)=>v+(reverse.contains(e.key)?3-e.value:e.value));
+      return {'score':score,'maxScore':60,'band':score>=16?'Elevated depressive-symptom screen (16+)':'Below commonly used screening threshold',
+        'guidance':'CES-D measures symptoms during the past week. A score of 16 or above is a commonly used screening threshold, not a diagnosis.'};
+    }
+    if (id == 'SCARED-C' || id == 'SCARED-P') {
+      int sum(List<int> ix)=>ix.fold<int>(0,(v,i)=>v+answers[i]);
+      const panic=[0,5,8,11,14,17,18,21,23,26,29,33,37];
+      const gad=[4,6,13,20,22,27,32,34,36];
+      const separation=[3,7,12,15,19,24,28,30];
+      const social=[2,9,25,31,38,39,40];
+      const school=[1,10,16,35];
+      final p=sum(panic),g=sum(gad),s=sum(separation),so=sum(social),sc=sum(school);
+      final total=p+g+s+so+sc;
+      return {'score':total,'maxScore':82,'band':total>=25?'Elevated anxiety screen (25+)':'Below total screening threshold',
+        'details':{
+          'Panic/Somatic':{'score':p,'max':26,'band':p>=7?'At/above subscale threshold':'Below subscale threshold'},
+          'Generalized Anxiety':{'score':g,'max':18,'band':g>=9?'At/above subscale threshold':'Below subscale threshold'},
+          'Separation Anxiety':{'score':s,'max':16,'band':s>=5?'At/above subscale threshold':'Below subscale threshold'},
+          'Social Anxiety':{'score':so,'max':14,'band':so>=8?'At/above subscale threshold':'Below subscale threshold'},
+          'School Avoidance':{'score':sc,'max':8,'band':sc>=3?'At/above subscale threshold':'Below subscale threshold'}
+        },
+        'guidance':'SCARED is a child anxiety screening tool. Consider both child and parent forms where possible; results require contextual clinical review.'};
+    }
+
     if (id == 'PSC-17') {
       final attention = const [0, 2, 6, 12, 16].fold<int>(0, (v, i) => v + answers[i]);
       final externalizing = const [3, 4, 7, 9, 11, 13, 15].fold<int>(0, (v, i) => v + answers[i]);
@@ -84,7 +119,7 @@ class AssessmentSpec {
       final score = answers.fold<int>(0, (v, i) => v + i);
       final band = score <= 4 ? 'Minimal symptom range' : score <= 9 ? 'Mild symptom range' : score <= 14 ? 'Moderate symptom range' : score <= 19 ? 'Moderately severe symptom range' : 'Severe symptom range';
       return {'score': score, 'maxScore': 27, 'band': band, 'safetyFlag': answers[8] > 0,
-        'guidance': 'This adolescent screening measure covers the past 7 days. A qualified clinician should review the result.'};
+        'guidance': 'This adolescent screening measure covers the past 2 weeks. A qualified clinician should review the result.'};
     }
     throw UnsupportedError('Scoring is not configured for ' + id);
   }
@@ -200,7 +235,7 @@ final gds15 = AssessmentSpec(
 const phqA = AssessmentSpec(
   id: 'PHQ-A', title: 'PHQ-A', subtitle: 'Adolescent depression screening',
   minAge: 11, maxAge: 17, kind: 'four',
-  instruction: 'During the past 7 days, how often have you been bothered by each of the following symptoms?',
+  instruction: 'Over the last 2 weeks, how often have you been bothered by each of the following problems?',
   source: 'APA Severity Measure for Depression—Child Age 11–17, adapted from PHQ-A; public-domain measure.',
   options: ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'],
   questions: [
@@ -215,6 +250,42 @@ const phqA = AssessmentSpec(
     AssessmentQuestion('Thoughts that you would be better off dead, or of hurting yourself in some way?'),
   ],
 );
+
+
+const phq2 = AssessmentSpec(id:'PHQ-2',title:'PHQ-2',subtitle:'Depression • Initial screen • Adults 18+',minAge:18,maxAge:120,kind:'four',
+ instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
+ source:'Spitzer et al.; PHQ family public domain. No permission required.',
+ options:['Not at all','Several days','More than half the days','Nearly every day'],
+ questions:[AssessmentQuestion('Little interest or pleasure in doing things?'),AssessmentQuestion('Feeling down, depressed, or hopeless?')]);
+const gad7 = AssessmentSpec(id:'GAD-7',title:'GAD-7',subtitle:'General anxiety • Adults 18+',minAge:18,maxAge:120,kind:'four',
+ instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
+ source:'Spitzer et al.; PHQ/GAD screeners public domain. No permission required.',
+ options:['Not at all','Several days','More than half the days','Nearly every day'],
+ questions:['Feeling nervous, anxious, or on edge?','Not being able to stop or control worrying?','Worrying too much about different things?','Trouble relaxing?','Being so restless that it is hard to sit still?','Becoming easily annoyed or irritable?','Feeling afraid, as if something awful might happen?'].map(AssessmentQuestion.new));
+const gad2 = AssessmentSpec(id:'GAD-2',title:'GAD-2',subtitle:'Anxiety • Initial screen • Adults 18+',minAge:18,maxAge:120,kind:'four',
+ instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
+ source:'Kroenke et al.; abbreviated GAD public-domain screener.',
+ options:['Not at all','Several days','More than half the days','Nearly every day'],
+ questions:[AssessmentQuestion('Feeling nervous, anxious, or on edge?'),AssessmentQuestion('Not being able to stop or control worrying?')]);
+const cesd = AssessmentSpec(id:'CES-D',title:'CES-D',subtitle:'Depressive symptoms • Adolescents 16+ and adults',minAge:16,maxAge:120,kind:'four',
+ instruction:'During the past week, how often did you feel or behave this way?',
+ source:'Radloff (1977). 20-item CES-D is public domain; cite original publication.',
+ options:['Rarely or none of the time (less than 1 day)','Some or a little of the time (1–2 days)','Occasionally or a moderate amount (3–4 days)','Most or all of the time (5–7 days)'],
+ questions:[
+ 'I was bothered by things that usually do not bother me.','I did not feel like eating; my appetite was poor.','I felt that I could not shake off the blues even with help from my family or friends.','I felt that I was just as good as other people.','I had trouble keeping my mind on what I was doing.','I felt depressed.','I felt that everything I did was an effort.','I felt hopeful about the future.','I thought my life had been a failure.','I felt fearful.','My sleep was restless.','I was happy.','I talked less than usual.','I felt lonely.','People were unfriendly.','I enjoyed life.','I had crying spells.','I felt sad.','I felt that people disliked me.','I could not get going.'
+ ].map(AssessmentQuestion.new));
+const _scaredQuestions = <AssessmentQuestion>[
+ 'When frightened, I feel nervous.','I get headaches when I am at school.','I do not like being with people I do not know well.','I get scared if I sleep away from home.','I worry about other people liking me.','When frightened, I feel like passing out.','I am nervous.','I follow my mother or father wherever they go.','People tell me that I look nervous.','I feel nervous with people I do not know well.','I get stomachaches at school.','When frightened, I feel like I am going crazy.','I worry about sleeping alone.','I worry about being as good as other children.','When frightened, I feel like things are not real.','I have nightmares about something bad happening to my parents.','I worry about going to school.','When frightened, my heart beats fast.','I get shaky.','I have nightmares about something bad happening to me.','I worry about things working out for me.','When frightened, I sweat a lot.','I am a worrier.','I get really frightened for no reason at all.','I am afraid to be alone in the house.','It is hard for me to talk with people I do not know well.','When frightened, I feel like I am choking.','People tell me that I worry too much.','I do not like to be away from my family.','I am afraid of having anxiety (or panic) attacks.','I worry that something bad might happen to my parents.','I feel shy with people I do not know well.','I worry about what is going to happen in the future.','When frightened, I feel like throwing up.','I worry about how well I do things.','I am scared to go to school.','I worry about things that have already happened.','When frightened, I feel dizzy.','I feel nervous when I am with other children or adults and I have to do something while they watch me.','I feel nervous when I am going to parties or places where there will be people I do not know well.','I am shy.'
+].map(AssessmentQuestion.new);
+final scaredChild = AssessmentSpec(id:'SCARED-C',title:'SCARED • Child',subtitle:'Anxiety • Child self-report • Ages 8–18',minAge:8,maxAge:18,kind:'three',
+ instruction:'For each statement, choose how true it is for you over the past 3 months.',
+ source:'Birmaher et al. (1997); SCARED 41-item child form. Freely available; cite developers.',
+ options:['Not true or hardly ever true','Somewhat true or sometimes true','Very true or often true'],questions:_scaredQuestions);
+final scaredParent = AssessmentSpec(id:'SCARED-P',title:'SCARED • Parent',subtitle:'Anxiety • Parent report • Ages 8–18',minAge:8,maxAge:18,kind:'three',
+ instruction:'For each statement, choose how true it is for your child over the past 3 months.',
+ source:'Birmaher et al. (1997); SCARED 41-item parent form. Freely available; cite developers.',
+ options:['Not true or hardly ever true','Somewhat true or sometimes true','Very true or often true'],
+ questions:_scaredQuestions.map((q)=>AssessmentQuestion(q.text.replaceAll('I ','My child ').replaceAll('I am ','My child is ').replaceAll('I get ','My child gets ').replaceAll('I feel ','My child feels '))).toList());
 
 const _psc17Questions = <AssessmentQuestion>[
   AssessmentQuestion('Fidgety, unable to sit still'),
@@ -374,29 +445,26 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _sectionTitle(tr('वयस्क • 18+', 'Adults • 18+')),
         _card('PHQ-9', tr('डिप्रेशन लक्षण • पिछले 2 सप्ताह', 'Depression symptoms • Past 2 weeks'),
           tr('उपलब्ध', 'Available'), assessmentAge != null && assessmentAge! >= 18, assessmentAge != null && assessmentAge! >= 18 ? () => widget.onStartPhq9(assessmentAge!) : null),
+        _assessmentCard(phq2),
+        _assessmentCard(gad7),
+        _assessmentCard(gad2),
         _assessmentCard(dass21),
-        _card('BDI-II', tr('21 प्रश्न • Pearson का लाइसेंस प्राप्त आकलन', '21 items • Pearson-licensed assessment'),
-          tr('लाइसेंस जरूरी', 'License required'), false, null),
+
         const SizedBox(height: 12),
         _sectionTitle(tr('बुजुर्ग • 60+', 'Older adults • 60+')),
         _assessmentCard(gds15), _assessmentCard(gds30),
         const SizedBox(height: 12),
         _sectionTitle(tr('बच्चे • 3–12', 'Children • 3–12')),
-        _card('PPSC / SWYC', tr('18–65 महीने • अभिभावक द्वारा', '18–65 months • Parent report'),
-          tr('डिजिटल अनुमति बाकी', 'Digital-use approval pending'), false, null),
         _assessmentCard(psc35), _assessmentCard(psc17),
         const SizedBox(height: 12),
         _sectionTitle(tr('किशोर • 13–17', 'Adolescents • 13–17')),
         _assessmentCard(phqA), _assessmentCard(psc17),
-        _card('SDQ', tr('भावनात्मक, व्यवहार और सामाजिक कठिनाइयाँ', 'Emotional, behavioural and social difficulties'),
-          tr('डिजिटल लाइसेंस बाकी', 'Digital license pending'), false, null),
-        _card('SCARED', tr('बच्चों और किशोरों में चिंता स्क्रीनिंग', 'Anxiety screening for children and adolescents'),
-          tr('संस्करण सत्यापन बाकी', 'Version verification pending'), false, null),
+        _assessmentCard(cesd),
+        _assessmentCard(scaredChild),
+        _assessmentCard(scaredParent),
         const SizedBox(height: 14),
         _notice(tr('3 वर्ष के बच्चों के लिए PPSC उपयुक्त आयु-सीमा में आता है, लेकिन SWYC के डेवलपर से इलेक्ट्रॉनिक प्रशासन की अनुमति मिलने तक इसे सक्रिय नहीं किया गया है। PSC-35/17 चार वर्ष से शुरू होते हैं।',
           'PPSC covers the preschool age range including age 3, but remains disabled until electronic-administration approval is obtained from the SWYC developers. PSC-35/17 start at age 4.')),
-        _notice(tr('BDI-II और SDQ के प्रश्न कॉपी नहीं किए गए हैं। इनके डिजिटल उपयोग की लिखित अनुमति आवश्यक है।',
-          'BDI-II and SDQ items are not copied into the app; written permission is required for digital use.')),
         const SizedBox(height: 8),
         Text(tr('प्रश्नावली के मूल प्रश्न अभी आधिकारिक अंग्रेज़ी शब्दों में दिखाए जाते हैं। हिंदी इंटरफेस उपलब्ध है; अनधिकृत अनुवाद से मानकीकरण प्रभावित हो सकता है।',
           'Instrument items are currently shown in their official English wording. The surrounding interface is bilingual; unauthorized translations could affect standardization.'),
@@ -493,7 +561,7 @@ class AssessmentReportPage extends StatelessWidget {
 
   AssessmentSpec? get spec {
     final id = record['test']?.toString();
-    for (final s in <AssessmentSpec>[dass21, gds15, gds30, phqA, psc17, psc35]) {
+    for (final s in <AssessmentSpec>[phq2,gad2,gad7,cesd,scaredChild,scaredParent,dass21,gds15,gds30,phqA,psc17,psc35]) {
       if (s.id == id) return s;
     }
     return null;
@@ -503,6 +571,10 @@ class AssessmentReportPage extends StatelessWidget {
     if (id == 'PHQ-9' || id == 'PHQ-A') return tr(
       '0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–19 मध्यम से गंभीर • 20–27 गंभीर',
       '0–4 Minimal • 5–9 Mild • 10–14 Moderate • 15–19 Moderately severe • 20–27 Severe');
+    if (id == 'CES-D') return tr('0–15 कम • 16+ स्क्रीनिंग में बढ़े हुए लक्षण; यह निदान नहीं है।','0–15 lower • 16+ elevated screen; not a diagnosis.');
+    if (id == 'PHQ-2' || id == 'GAD-2') return tr('0–2 कम • 3+ आगे विस्तृत आकलन सुझाया जाता है।','0–2 lower • 3+ follow-up assessment suggested.');
+    if (id == 'GAD-7') return tr('0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–21 गंभीर','0–4 minimal • 5–9 mild • 10–14 moderate • 15–21 severe');
+    if (id.startsWith('SCARED')) return tr('कुल 25+ तथा उप-पैमाने की सीमाएँ आगे मूल्यांकन का संकेत हैं।','Total 25+ and subscale cutoffs suggest follow-up.');
     if (id == 'GDS-15') return tr('0–4 कम • 5–8 हल्का • 9–11 मध्यम • 12–15 अधिक संकेत',
       '0–4 Lower • 5–8 Mild • 9–11 Moderate • 12–15 Higher indication');
     if (id == 'GDS-30') return tr('0–9 कम • 10–19 बढ़े हुए • 20–30 अधिक लक्षण',
@@ -515,6 +587,105 @@ class AssessmentReportPage extends StatelessWidget {
       'अवसाद: 0–9 सामान्य, 10–13 हल्का, 14–20 मध्यम, 21–27 गंभीर, 28+ अत्यधिक गंभीर। चिंता: 0–7 सामान्य, 8–9 हल्का, 10–14 मध्यम, 15–19 गंभीर, 20+ अत्यधिक गंभीर। तनाव: 0–14 सामान्य, 15–18 हल्का, 19–25 मध्यम, 26–33 गंभीर, 34+ अत्यधिक गंभीर।',
       'Depression: 0–9 Normal, 10–13 Mild, 14–20 Moderate, 21–27 Severe, 28+ Extremely severe. Anxiety: 0–7 Normal, 8–9 Mild, 10–14 Moderate, 15–19 Severe, 20+ Extremely severe. Stress: 0–14 Normal, 15–18 Mild, 19–25 Moderate, 26–33 Severe, 34+ Extremely severe.');
     return tr('यह स्कोर केवल शुरुआती स्क्रीनिंग संकेत है।', 'This score is a preliminary screening indicator only.');
+  }
+
+  String _hiQuestion(String id,String q) {
+    const translations = <String,String>{
+      'Little interest or pleasure in doing things?':'काम करने या पसंदीदा गतिविधियों में रुचि या आनंद कम होना?',
+      'Feeling down, depressed, or hopeless?':'उदास, अवसादग्रस्त या निराश महसूस करना?',
+      'Feeling nervous, anxious, or on edge?':'घबराहट, चिंता या बेचैनी महसूस करना?',
+      'Not being able to stop or control worrying?':'चिंता को रोकने या नियंत्रित करने में कठिनाई?',
+      'Worrying too much about different things?':'अलग-अलग बातों को लेकर बहुत अधिक चिंता करना?',
+      'Trouble relaxing?':'आराम करने या तनावमुक्त होने में कठिनाई?',
+      'Being so restless that it is hard to sit still?':'इतनी बेचैनी कि स्थिर बैठना कठिन हो?',
+      'Becoming easily annoyed or irritable?':'आसानी से चिढ़ना या झुंझलाना?',
+      'Feeling afraid, as if something awful might happen?':'ऐसा डर लगना जैसे कुछ बहुत बुरा होने वाला हो?',
+      'I was bothered by things that usually do not bother me.':'ऐसी बातों से परेशान होना जो आमतौर पर परेशान नहीं करतीं।',
+      'I did not feel like eating; my appetite was poor.':'खाने की इच्छा न होना या भूख कम लगना।',
+      'I felt that I could not shake off the blues even with help from my family or friends.':'परिवार या मित्रों की मदद के बावजूद उदासी दूर न कर पाना।',
+      'I felt that I was just as good as other people.':'महसूस करना कि मैं दूसरे लोगों जितना ही अच्छा/अच्छी हूँ।',
+      'I had trouble keeping my mind on what I was doing.':'किसी काम पर ध्यान बनाए रखने में कठिनाई होना।',
+      'I felt depressed.':'अवसादग्रस्त महसूस करना।',
+      'I felt that everything I did was an effort.':'हर काम करने में बहुत प्रयास लगना।',
+      'I felt hopeful about the future.':'भविष्य के प्रति आशा महसूस करना।',
+      'I thought my life had been a failure.':'महसूस करना कि मेरा जीवन असफल रहा है।',
+      'I felt fearful.':'डर महसूस करना।',
+      'My sleep was restless.':'नींद बेचैन या बाधित रहना।',
+      'I was happy.':'खुश महसूस करना।',
+      'I talked less than usual.':'सामान्य से कम बात करना।',
+      'I felt lonely.':'अकेलापन महसूस करना।',
+      'People were unfriendly.':'लोगों का व्यवहार मित्रतापूर्ण न लगना।',
+      'I enjoyed life.':'जीवन का आनंद लेना।',
+      'I had crying spells.':'बार-बार रोने का मन होना या रो पड़ना।',
+      'I felt sad.':'दुखी महसूस करना।',
+      'I felt that people disliked me.':'महसूस करना कि लोग मुझे पसंद नहीं करते।',
+      'I could not get going.':'किसी काम की शुरुआत करने में कठिनाई होना।',
+    };
+    if(translations.containsKey(q)) return translations[q]!;
+    if(id.startsWith('SCARED')) return _scaredHindi(q);
+    if(id=='GDS-15'||id=='GDS-30') return _gdsHindi(q);
+    if(id=='PHQ-A') return _phqHindi(q);
+    return q;
+  }
+  String _scaredHindi(String q) {
+    const m=<String,String>{
+      'When frightened, I feel nervous.':'डर लगने पर मुझे घबराहट होती है।','I get headaches when I am at school.':'स्कूल में मुझे सिरदर्द होता है।',
+      'I do not like being with people I do not know well.':'जिन लोगों को अच्छी तरह नहीं जानता/जानती, उनके साथ रहना पसंद नहीं।',
+      'I get scared if I sleep away from home.':'घर से दूर सोने पर मुझे डर लगता है।','I worry about other people liking me.':'मैं चिंता करता/करती हूँ कि दूसरे लोग मुझे पसंद करेंगे या नहीं।',
+      'When frightened, I feel like passing out.':'डर लगने पर लगता है कि मैं बेहोश हो जाऊँगा/जाऊँगी।','I am nervous.':'मुझे घबराहट रहती है।',
+      'I follow my mother or father wherever they go.':'मैं जहाँ भी माँ या पिता जाते हैं, उनके पीछे-पीछे जाता/जाती हूँ।',
+      'People tell me that I look nervous.':'लोग कहते हैं कि मैं घबराया/घबराई हुआ/हुई दिखता/दिखती हूँ।',
+      'I feel nervous with people I do not know well.':'अपरिचित लोगों के साथ मुझे घबराहट होती है।',
+      'I get stomachaches at school.':'स्कूल में मेरे पेट में दर्द होता है।','When frightened, I feel like I am going crazy.':'डर लगने पर लगता है कि मेरा मानसिक संतुलन बिगड़ रहा है।',
+      'I worry about sleeping alone.':'मैं अकेले सोने को लेकर चिंतित रहता/रहती हूँ।','I worry about being as good as other children.':'मैं चिंता करता/करती हूँ कि क्या मैं दूसरे बच्चों जितना अच्छा/अच्छी हूँ।',
+      'When frightened, I feel like things are not real.':'डर लगने पर चीजें वास्तविक नहीं लगतीं।','I have nightmares about something bad happening to my parents.':'मुझे सपने आते हैं कि मेरे माता-पिता के साथ कुछ बुरा हो रहा है।',
+      'I worry about going to school.':'मैं स्कूल जाने को लेकर चिंतित रहता/रहती हूँ।','When frightened, my heart beats fast.':'डर लगने पर मेरा दिल तेजी से धड़कता है।',
+      'I get shaky.':'मेरा शरीर काँपने लगता है।','I have nightmares about something bad happening to me.':'मुझे सपने आते हैं कि मेरे साथ कुछ बुरा हो रहा है।',
+      'I worry about things working out for me.':'मैं चिंता करता/करती हूँ कि मेरे काम ठीक से होंगे या नहीं।','When frightened, I sweat a lot.':'डर लगने पर मुझे बहुत पसीना आता है।',
+      'I am a worrier.':'मैं बहुत चिंता करने वाला/वाली हूँ।','I get really frightened for no reason at all.':'बिना किसी स्पष्ट कारण के मुझे बहुत डर लगता है।',
+      'I am afraid to be alone in the house.':'मुझे घर में अकेले रहने से डर लगता है।','It is hard for me to talk with people I do not know well.':'अपरिचित लोगों से बात करना मेरे लिए कठिन है।',
+      'When frightened, I feel like I am choking.':'डर लगने पर ऐसा लगता है जैसे मेरा दम घुट रहा हो।','People tell me that I worry too much.':'लोग कहते हैं कि मैं बहुत ज्यादा चिंता करता/करती हूँ।',
+      'I do not like to be away from my family.':'मुझे अपने परिवार से दूर रहना पसंद नहीं।','I am afraid of having anxiety (or panic) attacks.':'मुझे चिंता या घबराहट के दौरे पड़ने का डर है।',
+      'I worry that something bad might happen to my parents.':'मुझे चिंता रहती है कि मेरे माता-पिता के साथ कुछ बुरा न हो जाए।',
+      'I feel shy with people I do not know well.':'अपरिचित लोगों के सामने मुझे झिझक होती है।','I worry about what is going to happen in the future.':'मैं भविष्य में क्या होगा, इसे लेकर चिंतित रहता/रहती हूँ।',
+      'When frightened, I feel like throwing up.':'डर लगने पर उल्टी जैसा महसूस होता है।','I worry about how well I do things.':'मैं अपने काम की गुणवत्ता को लेकर चिंतित रहता/रहती हूँ।',
+      'I am scared to go to school.':'मुझे स्कूल जाने से डर लगता है।','I worry about things that have already happened.':'मैं बीती हुई बातों को लेकर चिंता करता/करती हूँ।',
+      'When frightened, I feel dizzy.':'डर लगने पर मुझे चक्कर आते हैं।','I feel nervous when I am with other children or adults and I have to do something while they watch me.':'जब दूसरे बच्चे या बड़े मुझे देखते हुए कोई काम करवाते हैं, तो मुझे घबराहट होती है।',
+      'I feel nervous when I am going to parties or places where there will be people I do not know well.':'पार्टी या ऐसी जगह जाने पर जहाँ अपरिचित लोग हों, मुझे घबराहट होती है।',
+      'I am shy.':'मैं संकोची हूँ।'
+    };
+    return m[q]??q;
+  }
+  String _gdsHindi(String q) {
+    const m=<String,String>{
+      'Are you basically satisfied with your life?':'क्या आप कुल मिलाकर अपने जीवन से संतुष्ट हैं?',
+      'Have you dropped many of your activities and interests?':'क्या आपने अपनी कई गतिविधियाँ और रुचियाँ छोड़ दी हैं?',
+      'Do you feel that your life is empty?':'क्या आपको अपना जीवन खाली-खाली लगता है?','Do you often get bored?':'क्या आप अक्सर ऊब जाते/जाती हैं?',
+      'Are you hopeful about the future?':'क्या आपको भविष्य से आशा है?','Are you bothered by thoughts you can’t get out of your head?':'क्या कुछ विचार आपके मन से नहीं निकलते और परेशान करते हैं?',
+      'Are you in good spirits most of the time?':'क्या आप अधिकतर समय प्रसन्न रहते/रहती हैं?','Are you afraid that something bad is going to happen to you?':'क्या आपको डर रहता है कि आपके साथ कुछ बुरा होगा?',
+      'Do you feel happy most of the time?':'क्या आप अधिकतर समय खुश रहते/रहती हैं?','Do you often feel helpless?':'क्या आप अक्सर असहाय महसूस करते/करती हैं?',
+      'Do you often get restless and fidgety?':'क्या आप अक्सर बेचैन रहते/रहती हैं?','Do you prefer to stay at home, rather than going out and doing new things?':'क्या बाहर जाकर नई चीजें करने के बजाय घर पर रहना पसंद करते/करती हैं?',
+      'Do you frequently worry about the future?':'क्या आप भविष्य को लेकर अक्सर चिंतित रहते/रहती हैं?','Do you feel you have more problems with memory than most?':'क्या आपको लगता है कि आपकी याददाश्त की समस्या अधिकांश लोगों से अधिक है?',
+      'Do you think it is wonderful to be alive now?':'क्या आपको लगता है कि अभी जीवित होना बहुत अच्छी बात है?','Do you often feel downhearted and blue?':'क्या आप अक्सर उदास और निराश महसूस करते/करती हैं?',
+      'Do you feel pretty worthless the way you are now?':'क्या आपको लगता है कि वर्तमान स्थिति में आपका कोई मूल्य नहीं है?','Do you worry a lot about the past?':'क्या आप बीती बातों को लेकर बहुत चिंता करते/करती हैं?',
+      'Do you find life very exciting?':'क्या आपको जीवन बहुत रोमांचक लगता है?','Is it hard for you to get started on new projects?':'क्या आपके लिए नए काम शुरू करना कठिन है?',
+      'Do you feel full of energy?':'क्या आप ऊर्जा से भरपूर महसूस करते/करती हैं?','Do you feel that your situation is hopeless?':'क्या आपको लगता है कि आपकी स्थिति निराशाजनक है?',
+      'Do you think that most people are better off than you are?':'क्या आपको लगता है कि अधिकांश लोग आपसे बेहतर स्थिति में हैं?','Do you frequently get upset over little things?':'क्या छोटी-छोटी बातों पर आप अक्सर परेशान हो जाते/जाती हैं?',
+      'Do you frequently feel like crying?':'क्या आपका अक्सर रोने का मन करता है?','Do you have trouble concentrating?':'क्या आपको ध्यान केंद्रित करने में कठिनाई होती है?',
+      'Do you enjoy getting up in the morning?':'क्या आपको सुबह उठना अच्छा लगता है?','Do you prefer to avoid social gatherings?':'क्या आप सामाजिक आयोजनों से बचना पसंद करते/करती हैं?',
+      'Is it easy for you to make decisions?':'क्या आपके लिए निर्णय लेना आसान है?','Is your mind as clear as it used to be?':'क्या आपका मन पहले की तरह स्पष्ट रहता है?'
+    }; return m[q]??q;
+  }
+  String _phqHindi(String q) {
+    const m=<String,String>{
+      'Feeling down, depressed, irritable, or hopeless?':'उदास, अवसादग्रस्त, चिड़चिड़ा या निराश महसूस करना?',
+      'Little interest or pleasure in doing things?':'कामों में रुचि या आनंद कम होना?','Trouble falling asleep, staying asleep, or sleeping too much?':'नींद आने, सोते रहने या बहुत अधिक सोने में कठिनाई?',
+      'Poor appetite, weight loss, or overeating?':'भूख कम लगना, वजन घटना या बहुत अधिक खाना?','Feeling tired, or having little energy?':'थकान या ऊर्जा की कमी महसूस करना?',
+      'Feeling bad about yourself—or feeling that you are a failure, or that you have let yourself or your family down?':'अपने बारे में बुरा महसूस करना, खुद को असफल समझना या परिवार को निराश करने का भाव?',
+      'Trouble concentrating on things like school work, reading, or watching TV?':'पढ़ाई, पढ़ने या टीवी देखने जैसी गतिविधियों में ध्यान लगाने में कठिनाई?',
+      'Moving or speaking so slowly that other people could have noticed? Or the opposite—being so fidgety or restless that you were moving around a lot more than usual?':'इतना धीमे चलना या बोलना कि दूसरों ने ध्यान दिया हो, या सामान्य से बहुत अधिक बेचैन रहना?',
+      'Thoughts that you would be better off dead, or of hurting yourself in some way?':'यह विचार आना कि मर जाना बेहतर होगा या खुद को किसी तरह नुकसान पहुँचाना?'
+    }; return m[q]??q;
   }
 
   String advice(String id, String band, bool safety) {
@@ -571,7 +742,7 @@ class AssessmentReportPage extends StatelessWidget {
     final options = id == 'PHQ-9'
       ? (hindi ? ['बिल्कुल नहीं','कई दिन','आधे से अधिक दिन','लगभग हर दिन'] : ['Not at all','Several days','More than half the days','Nearly every day'])
       : (selectedSpec?.options ?? <String>[]);
-    final questions = id == 'PHQ-9' ? (hindi ? phq9Hi : phq9En) : (hindi ? List<String>.generate(answers.length, (i) => 'प्रश्न ' + (i + 1).toString() + ' की प्रतिक्रिया') : qTexts);
+    final questions = id == 'PHQ-9' ? (hindi ? phq9Hi : phq9En) : (hindi ? qTexts.map((q)=>_hiQuestion(id,q)).toList() : qTexts);
     return Scaffold(
       appBar: AppBar(leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: onClose ?? () => Navigator.maybePop(context)), title: Text(tr('आकलन रिपोर्ट','Assessment report'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 18, 18, 120), children: [
