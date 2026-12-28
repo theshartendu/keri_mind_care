@@ -363,7 +363,7 @@ class _HomeShellState extends State<HomeShell> {
         const SizedBox(height: 12),
         Text(tr('छोटा कदम भी आगे बढ़ने की शुरुआत है।', 'Even a small step can be a beginning.'), style: const TextStyle(color: Colors.white)),
         const SizedBox(height: 18),
-        FilledButton.tonalIcon(onPressed: startTest, icon: const Icon(Icons.play_arrow_rounded), label: Text(tr('PHQ-9 स्क्रीनिंग शुरू करें', 'Start PHQ-9 screening'))),
+        FilledButton.tonalIcon(onPressed: () => setState(() => tab = 1), icon: const Icon(Icons.play_arrow_rounded), label: Text(tr('आकलन शुरू करें', 'Start assessment'))),
       ]),
     ),
     const SizedBox(height: 20),
