@@ -81,7 +81,7 @@ void main() {
     expect(find.text('BDI-II'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('PHQ-A'), 350);
+    // ListView(children: ...) builds catalog entries eagerly; assert presence directly.
     expect(find.text('PHQ-A'), findsOneWidget);
   });
 
