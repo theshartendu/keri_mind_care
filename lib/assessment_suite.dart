@@ -502,63 +502,8 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       'The screening suggests that further evaluation may be helpful. This is not a diagnosis, and it does not mean improvement is out of reach. Share the result with a qualified clinician or mental-health professional and seek support.');
   }
 
-  Widget _resultPage(AssessmentSpec spec, Map<String, dynamic> data) {
-    final score = data['score'] as int? ?? 0;
-    final max = data['maxScore'] as int? ?? spec.maxScore;
-    final details = data['details'] as Map?;
-    final safety = data['safetyFlag'] == true;
-    return SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 820),
-      child: ListView(padding: const EdgeInsets.all(20), children: [
-        Icon(Icons.check_circle_outline, size: 52, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(height: 12),
-        Text(spec.title + ' • ' + tr('परिणाम', 'Result'),
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        if (spec.id != 'DASS-21') Text(score.toString() + ' / ' + max.toString(),
-          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
-        Text((data['band'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        if (details != null) ...details.entries.map((entry) {
-          final value = Map<String, dynamic>.from(entry.value as Map);
-          return Card(child: ListTile(title: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text(value['score'].toString() + ' / ' + value['max'].toString() + ' • ' + value['band'].toString())));
-        }),
-        const SizedBox(height: 12),
-        _notice(_analysis(spec, data)),
-        const SizedBox(height: 10),
-        Card(color: Theme.of(context).colorScheme.secondaryContainer,
-          child: Padding(padding: const EdgeInsets.all(16), child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('एक सकारात्मक बात', 'A positive note'),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              const SizedBox(height: 6),
-              Text(tr(
-                'यह स्कोर आपकी पहचान या पूरी कहानी नहीं है। आपने अपने मन की स्थिति समझने के लिए एक अच्छा कदम उठाया है। छोटे, नियमित कदम और सही सहयोग से बेहतर महसूस करने की दिशा में आगे बढ़ा जा सकता है।',
-                'This score is not your identity or your whole story. You have taken a constructive step by checking in with yourself. Small, steady steps and the right support can help you move toward feeling better.')),
-            ],
-          ))),
-        if (saveFailed) _notice(tr(
-          'परिणाम स्क्रीन पर उपलब्ध है, लेकिन इतिहास में सुरक्षित नहीं हो पाया। इसे अभी नोट कर लें।',
-          'Your result is visible, but it could not be saved to history. Please note it down for now.')),
-        if (saving) Text(tr('परिणाम सुरक्षित किया जा रहा है…', 'Saving result…'),
-          style: const TextStyle(color: Colors.blueGrey)),
-        if (safety) Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: const Color(0xFFFFF0E8), borderRadius: BorderRadius.circular(16)),
-          child: Text(tr(
-            'आपने खुद को नुकसान पहुँचाने या मर जाने से जुड़े विचारों की सूचना दी है। अभी किसी भरोसेमंद वयस्क/व्यक्ति को बताएं और योग्य पेशेवर से जल्द बात करें। तत्काल खतरे में अकेले न रहें; 112 या नजदीकी अस्पताल से मदद लें। Tele-MANAS: 14416।',
-            'You indicated thoughts of self-harm or being better off dead. Tell a trusted adult/person now and seek prompt professional support. If in immediate danger, do not stay alone; call 112 or go to the nearest hospital. Tele-MANAS: 14416.',
-          )),
-        ),
-        const SizedBox(height: 10),
-        Text(tr('स्रोत', 'Source') + ': ' + spec.source, style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
-        const SizedBox(height: 18),
-        FilledButton.icon(onPressed: () => setState(() { selected = null; result = null; }),
-          icon: const Icon(Icons.list_alt), label: Text(tr('अन्य आकलन चुनें', 'Choose another assessment'))),
-      ]),
-    )));
-  }
-}
+  Widget _resultPage(AssessmentSpec spec, Map<String, dynamic> data) =>
+      AssessmentReportPage(record: data, hindi: widget.hindi);}
 
 
 class AssessmentReportPage extends StatelessWidget {
