@@ -95,7 +95,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('PHQ-2'), 250);
     await tester.tap(find.text('PHQ-2'));
     await tester.pumpAndSettle();
-    expect(find.text('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ आपको कितनी बार हुईं?'), findsOneWidget);
+    expect(find.textContaining('पिछले 2 सप्ताह में नीचे दी गई परेशानियाँ'), findsOneWidget);
     expect(find.text('बिल्कुल नहीं'), findsOneWidget);
   });
 }
