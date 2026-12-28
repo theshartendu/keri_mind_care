@@ -271,7 +271,7 @@ const cesd = AssessmentSpec(id:'CES-D',title:'CES-D',subtitle:'Depressive sympto
  instruction:'During the past week, how often did you feel or behave this way?',
  source:'Radloff (1977). 20-item CES-D is public domain; cite original publication.',
  options:['Rarely or none of the time (less than 1 day)','Some or a little of the time (1–2 days)','Occasionally or a moderate amount (3–4 days)','Most or all of the time (5–7 days)'],
- questions:[
+ questions:<String>[
  'I was bothered by things that usually do not bother me.','I did not feel like eating; my appetite was poor.','I felt that I could not shake off the blues even with help from my family or friends.','I felt that I was just as good as other people.','I had trouble keeping my mind on what I was doing.','I felt depressed.','I felt that everything I did was an effort.','I felt hopeful about the future.','I thought my life had been a failure.','I felt fearful.','My sleep was restless.','I was happy.','I talked less than usual.','I felt lonely.','People were unfriendly.','I enjoyed life.','I had crying spells.','I felt sad.','I felt that people disliked me.','I could not get going.'
  ].map(AssessmentQuestion.new).toList());
 const _scaredQuestions = <AssessmentQuestion>[
