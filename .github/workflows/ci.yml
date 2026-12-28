@@ -40,18 +40,12 @@ jobs:
         run: flutter test --reporter expanded
       - name: Build Web for GitHub Pages path
         run: flutter build web --release --base-href /keri_mind_care/
-      - name: Upload Web build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: keri-mind-care-web
-          path: build/web/
-          if-no-files-found: error
-          retention-days: 14
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/web/
+          retention-days: 1
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'
         id: deployment
