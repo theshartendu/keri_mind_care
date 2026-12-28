@@ -292,7 +292,7 @@ class AssessmentSuitePage extends StatefulWidget {
     required this.onStartPhq9, required this.onCompleted});
   final int? age;
   final bool hindi;
-  final VoidCallback onStartPhq9;
+  final ValueChanged<int> onStartPhq9;
   final AssessmentSaveCallback onCompleted;
   @override
   State<AssessmentSuitePage> createState() => _AssessmentSuitePageState();
@@ -304,8 +304,16 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   int questionIndex = 0;
   Map<String, dynamic>? result;
   bool saving = false;
+  int? assessmentAge;
+  @override
+  void initState() { super.initState(); assessmentAge = widget.age; }
+  @override
+  void didUpdateWidget(covariant AssessmentSuitePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.age != widget.age) assessmentAge = widget.age;
+  }
   String tr(String hi, String en) => widget.hindi ? hi : en;
-  bool eligible(AssessmentSpec spec) => widget.age != null && widget.age! >= spec.minAge && widget.age! <= spec.maxAge;
+  bool eligible(AssessmentSpec spec) => assessmentAge != null && assessmentAge! >= spec.minAge && assessmentAge! <= spec.maxAge;
 
   void begin(AssessmentSpec spec) => setState(() {
     selected = spec; answers = List<int?>.filled(spec.questions.length, null);
@@ -315,9 +323,9 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   Future<void> finish() async {
     final spec = selected!;
     final values = answers.cast<int>();
-    final scored = spec.score(values, widget.age!);
+    final scored = spec.score(values, assessmentAge!);
     final record = <String, dynamic>{'test': spec.id, ...scored,
-      'date': DateTime.now().toIso8601String(), 'answers': values,
+      'date': DateTime.now().toIso8601String(), 'age': assessmentAge, 'answers': values,
       'respondent': spec.id.startsWith('PSC') ? 'parent/caregiver' : 'self'};
     setState(() => saving = true);
     try {
@@ -341,10 +349,29 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
           'Choose an age-appropriate questionnaire. All results are preliminary screens, not diagnoses.'),
           style: const TextStyle(color: Colors.blueGrey)),
         const SizedBox(height: 16),
-        if (widget.age == null) _notice(tr('पहले प्रोफाइल में उम्र दर्ज करें।', 'Enter an age in Profile to see eligible assessments.')),
+        Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('किसका आकलन करना है?', 'Who is being assessed?'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 5),
+            Text(tr('यह उम्र प्रोफाइल की उम्र से अलग चुनी जा सकती है।', 'This age can be different from the profile owner’s age.'),
+              style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              value: assessmentAge, isExpanded: true,
+              decoration: InputDecoration(labelText: tr('आकलन करवाने वाले की उम्र (वर्ष)', 'Age of person being assessed (years)'), border: const OutlineInputBorder()),
+              hint: Text(tr('उम्र चुनें', 'Select age')),
+              items: List.generate(118, (i) => i + 3).map((v) => DropdownMenuItem<int>(value: v, child: Text(v.toString() + ' ' + tr('वर्ष', 'years')))).toList(),
+              onChanged: (v) => setState(() { assessmentAge = v; selected = null; result = null; }),
+            ),
+          ],
+        ))),
+        const SizedBox(height: 12),
+        if (assessmentAge == null) _notice(tr('पहले आकलन करवाने वाले व्यक्ति की उम्र चुनें।', 'Select the age of the person being assessed first.')),
+        
         _sectionTitle(tr('वयस्क • 18+', 'Adults • 18+')),
         _card('PHQ-9', tr('डिप्रेशन लक्षण • पिछले 2 सप्ताह', 'Depression symptoms • Past 2 weeks'),
-          tr('उपलब्ध', 'Available'), widget.age != null && widget.age! >= 18, widget.age != null && widget.age! >= 18 ? widget.onStartPhq9 : null),
+          tr('उपलब्ध', 'Available'), assessmentAge != null && assessmentAge! >= 18, assessmentAge != null && assessmentAge! >= 18 ? () => widget.onStartPhq9(assessmentAge!) : null),
         _assessmentCard(dass21),
         _card('BDI-II', tr('21 प्रश्न • Pearson का लाइसेंस प्राप्त आकलन', '21 items • Pearson-licensed assessment'),
           tr('लाइसेंस जरूरी', 'License required'), false, null),
@@ -399,7 +426,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   Widget _assessmentCard(AssessmentSpec spec) {
     final ok = eligible(spec);
     return _card(spec.title, spec.subtitle + ' • ' + spec.questions.length.toString() + ' ' + tr('प्रश्न', 'items'),
-      widget.age == null ? tr('उम्र दर्ज करें', 'Enter age') : ok ? tr('उपलब्ध', 'Available') : tr('आयु के लिए नहीं', 'Not age-eligible'),
+      assessmentAge == null ? tr('उम्र चुनें', 'Select age') : ok ? tr('उपलब्ध', 'Available') : tr('आयु के लिए नहीं', 'Not age-eligible'),
       ok, ok ? () => begin(spec) : null);
   }
 
