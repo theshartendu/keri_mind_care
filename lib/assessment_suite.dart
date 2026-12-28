@@ -543,6 +543,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   );
   Widget _card(String title, String subtitle, String tag, bool enabled, VoidCallback? action) =>
     Padding(padding: const EdgeInsets.only(bottom: 9), child: Card(child: ListTile(
+      key: ValueKey('assessment-card-' + title),
       leading: CircleAvatar(
         backgroundColor: enabled ? const Color(0x1A168C83) : Colors.blueGrey.withValues(alpha: .10),
         child: Icon(enabled ? Icons.fact_check_outlined : Icons.lock_outline,
