@@ -242,8 +242,9 @@ class _HomeShellState extends State<HomeShell> {
     latest = result;
     takingTest = false;
     showLatestReport = true;
-    await persist();
+    // Render the report immediately; never wait for local persistence to finish.
     if (mounted) setState(() {});
+    await persist();
     if (safety && mounted) safetyDialog();
   }
 
