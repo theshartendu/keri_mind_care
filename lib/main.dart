@@ -266,7 +266,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final labels = [tr('होम', 'Home'), tr('आकलन', 'Assessments'), tr('जानकारी', 'Learn'), tr('मदद', 'MindCare'), tr('प्रोफाइल', 'Profile')];
+    final labels = [tr('होम', 'Home'), tr('आकलन', 'Assess'), tr('जानकारी', 'Learn'), tr('मदद', 'MindCare'), tr('प्रोफाइल', 'Profile')];
     final pages = [homePage(), assessmentPage(), learnPage(), carePage(), profilePage()];
     return Scaffold(
       appBar: AppBar(
@@ -365,7 +365,7 @@ class _HomeShellState extends State<HomeShell> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('आप अकेले नहीं हैं', 'You are not alone'), style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
-        Text(tr('मन को समझें,\nखुद का साथ दें।', 'Understand your mind.\\nBe kind to yourself.'), style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
+        Text(tr('मन को समझें,\nखुद का साथ दें।', 'Understand your mind.\nBe kind to yourself.'), style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         Text(tr('छोटा कदम भी आगे बढ़ने की शुरुआत है।', 'Even a small step can be a beginning.'), style: const TextStyle(color: Colors.white)),
         const SizedBox(height: 18),
