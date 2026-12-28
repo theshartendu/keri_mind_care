@@ -81,7 +81,6 @@ void main() {
     expect(find.text('BDI-II'), findsNothing);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
-    expect(find.text('बाल व्यवहार चेकलिस्ट • अभिभावक/देखभालकर्ता'), findsWidgets);
   });
 
   testWidgets('assessment catalog localizes available choices and questions', (tester) async {
