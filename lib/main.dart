@@ -134,6 +134,7 @@ class _HomeShellState extends State<HomeShell> {
   int tab = 0;
   bool takingTest = false;
   int questionIndex = 0;
+  int _phq9ParticipantAge = 18;
   List<int?> answers = List<int?>.filled(9, null);
   Map<String, dynamic> data = {'profile': <String, dynamic>{}, 'history': <dynamic>[]};
   Map<String, dynamic>? latest;
@@ -205,8 +206,9 @@ class _HomeShellState extends State<HomeShell> {
 
   int? get age => int.tryParse((data['profile'] as Map)['age']?.toString() ?? '');
 
-  void startTest() {
-    if (age == null || age! < 18) {
+  void startTest(int participantAge) {
+    _phq9ParticipantAge = participantAge;
+    if (participantAge < 18) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('पहले प्रोफाइल में 18 वर्ष या उससे अधिक आयु दर्ज करें।', 'Please enter an age of 18 or above in Profile first.'))));
       setState(() => tab = 4);
       return;
@@ -225,6 +227,7 @@ class _HomeShellState extends State<HomeShell> {
     final safety = (answers[8] ?? 0) > 0;
     final result = <String, dynamic>{
       'test': 'PHQ-9',
+      'age': _phq9ParticipantAge,
       'score': score,
       'band': band(score, hi),
       'date': DateTime.now().toIso8601String(),
