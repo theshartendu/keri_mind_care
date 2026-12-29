@@ -410,7 +410,7 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: () => launchUrl(
-                  Uri.parse('https://www.youtube.com/watch?v=\u0024{widget.videoId}'),
+                  Uri.parse('https://www.youtube.com/watch?v=${widget.videoId}'),
                   mode: LaunchMode.externalApplication,
                 ),
                 icon: const Icon(Icons.open_in_new, size: 16),
