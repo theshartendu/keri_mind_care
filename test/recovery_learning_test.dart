@@ -26,7 +26,7 @@ void main() {
     expect(find.text('आज ही एक छोटा अभ्यास करें'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('संगीत और शांत धुनें'), 300);
     expect(find.text('संगीत और शांत धुनें'), findsOneWidget);
-    await tester.scrollUntilVisible(find.textContaining('Tele-MANAS').last, 300);
-    expect(find.textContaining('Tele-MANAS'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('मदद लेना भी एक कदम है'), 300);
+    expect(find.text('मदद लेना भी एक कदम है'), findsOneWidget);
   });
 }
