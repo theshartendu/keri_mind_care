@@ -14,8 +14,8 @@ void main() {
 
 class KeRiMindCareApp extends StatelessWidget {
   const KeRiMindCareApp({super.key});
-  static const teal = Color(0xFF168C83);
-  static const navy = Color(0xFF17324D);
+  static const teal = Color(0xFF527A5D);
+  static const navy = Color(0xFF234236);
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +24,23 @@ class KeRiMindCareApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.light),
-        scaffoldBackgroundColor: const Color(0xFFF7FAF9),
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7FAF9), foregroundColor: navy, elevation: 0),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF527A5D), brightness: Brightness.light).copyWith(
+          primary: const Color(0xFF527A5D),
+          onPrimary: Colors.white,
+          secondary: const Color(0xFFD6B879),
+          onSecondary: const Color(0xFF234236),
+          surface: const Color(0xFFFFFEFA),
+          onSurface: const Color(0xFF234236),
+          onSurfaceVariant: const Color(0xFF43564A),
+          outline: const Color(0xFFC9D4C5),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF7F4E9),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7F4E9), foregroundColor: Color(0xFF234236), elevation: 0),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: const Color(0xFFFFFEFA),
           elevation: 0,
           margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE4ECE9))),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE4E8D8))),
         ),
       ),
       home: const HomeShell(),
@@ -483,7 +492,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget homePage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(
       width: double.infinity, padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF17324D), Color(0xFF168C83)]), borderRadius: BorderRadius.circular(26)),
+      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF234236), Color(0xFF527A5D)]), borderRadius: BorderRadius.circular(26)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('आप अकेले नहीं हैं', 'You are not alone'), style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
