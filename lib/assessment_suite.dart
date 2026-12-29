@@ -582,7 +582,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       leading: CircleAvatar(
         backgroundColor: enabled ? const Color(0x1A168C83) : Colors.blueGrey.withValues(alpha: .10),
         child: Icon(enabled ? Icons.fact_check_outlined : Icons.lock_outline,
-          color: enabled ? const Color(0xFF168C83) : Colors.blueGrey)),
+          color: enabled ? const Color(0xFF527A5D) : Colors.blueGrey)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(subtitle),
       trailing: Text(tag, style: const TextStyle(fontSize: 10, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
@@ -659,7 +659,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
         Row(key: ValueKey('assessment-runner-${spec.id}'), children: [
           IconButton(onPressed: () => setState(() { selected = null; result = null; }), icon: const Icon(Icons.close)),
-          const Icon(Icons.fact_check_outlined, color: Color(0xFF168C83)),
+          const Icon(Icons.fact_check_outlined, color: Color(0xFF527A5D)),
           const SizedBox(width: 7),
           Expanded(child: Text(spec.title + ' • ' + tr('प्रश्न', 'Question') + ' ' + (questionIndex + 1).toString() + '/' + spec.questions.length.toString(),
             style: const TextStyle(fontWeight: FontWeight.bold))),
