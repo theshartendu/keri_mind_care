@@ -507,7 +507,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         const SizedBox(height: 5),
         Text(tr('उम्र के अनुसार उपयुक्त प्रश्नावली चुनें। सभी परिणाम शुरुआती स्क्रीनिंग हैं, निदान नहीं।',
           'Choose an age-appropriate questionnaire. All results are preliminary screens, not diagnoses.'),
-          style: const TextStyle(color: Colors.blueGrey)),
+          style: const TextStyle(color: const Color(0xFF526457))),
         const SizedBox(height: 16),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
           crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -515,7 +515,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 5),
             Text(tr('यह उम्र प्रोफाइल की उम्र से अलग चुनी जा सकती है।', 'This age can be different from the profile owner’s age.'),
-              style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
+              style: const TextStyle(color: const Color(0xFF526457), fontSize: 12)),
             const SizedBox(height: 10),
             DropdownButtonFormField<int>(
               value: assessmentAge, isExpanded: true,
@@ -562,7 +562,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         const SizedBox(height: 14),
         Text(tr('हिंदी प्रश्न सरल भाषा में दिए गए हैं। ये अनुवाद आधिकारिक रूप से मान्य संस्करण का विकल्प नहीं हैं; परिणाम को सावधानी से समझें।',
           'Hindi wording is provided as a plain-language translation, not as an officially validated version. Interpret results with care.'),
-          style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+          style: const TextStyle(fontSize: 12, color: const Color(0xFF526457))),
       ]),
     )));
   }
@@ -573,19 +573,19 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
   );
   Widget _notice(String text) => Container(
     margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: const Color(0xFFEAF4F1), borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: const Color(0xFFE4E8D8), borderRadius: BorderRadius.circular(14)),
     child: Text(text, style: const TextStyle(height: 1.4)),
   );
   Widget _card(String title, String subtitle, String tag, bool enabled, VoidCallback? action) =>
     Padding(padding: const EdgeInsets.only(bottom: 9), child: Card(child: ListTile(
       key: ValueKey('assessment-card-' + title),
       leading: CircleAvatar(
-        backgroundColor: enabled ? const Color(0x1A168C83) : Colors.blueGrey.withValues(alpha: .10),
+        backgroundColor: enabled ? const Color(0x1A527A5D) : const Color(0xFF526457).withValues(alpha: .10),
         child: Icon(enabled ? Icons.fact_check_outlined : Icons.lock_outline,
-          color: enabled ? const Color(0xFF527A5D) : Colors.blueGrey)),
+          color: enabled ? const Color(0xFF527A5D) : const Color(0xFF526457))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(subtitle),
-      trailing: Text(tag, style: const TextStyle(fontSize: 10, color: Colors.blueGrey, fontWeight: FontWeight.bold)),
+      trailing: Text(tag, style: const TextStyle(fontSize: 10, color: const Color(0xFF526457), fontWeight: FontWeight.bold)),
       onTap: enabled ? action : null,
     )));
 
@@ -667,7 +667,7 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         ]),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 7)),
         const SizedBox(height: 20),
-        Text(_localizedInstruction(spec), key: ValueKey('assessment-instruction-${spec.id}'), style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+        Text(_localizedInstruction(spec), key: ValueKey('assessment-instruction-${spec.id}'), style: const TextStyle(color: const Color(0xFF526457), height: 1.4)),
         const SizedBox(height: 16),
         Card(child: Padding(padding: const EdgeInsets.all(22),
           child: Text(widget.hindi ? AssessmentReportPage(record: {'test': spec.id}, hindi: true)._hiQuestion(spec.id, q.text) : q.text, style: const TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700)))),
@@ -994,7 +994,7 @@ class AssessmentReportPage extends StatelessWidget {
             final answerText = answer >= 0 && answer < options.length ? options[answer] : answer.toString();
             return ListTile(dense: true,
               leading: Icon(answer > 0 ? Icons.info_outline : Icons.check_circle_outline,
-                color: answer > 0 ? Colors.deepOrange : Colors.teal),
+                color: answer > 0 ? Colors.deepOrange : const Color(0xFF527A5D)),
               title: Text((i + 1).toString() + '. ' + question),
               subtitle: Text(tr('चुना गया जवाब: ','Selected: ') + answerText));
           }),
@@ -1004,7 +1004,7 @@ class AssessmentReportPage extends StatelessWidget {
              'Your score does not define you. Asking for support is wise and courageous. This report is for screening, not diagnosis.')))),
         Text(tr('विशेषज्ञ से मिलें: लक्षण बने रहें, बढ़ें, रोजमर्रा के काम प्रभावित हों या सुरक्षा की चिंता हो तो योग्य डॉक्टर/क्लिनिकल साइकोलॉजिस्ट/मनोचिकित्सक से मिलें। बच्चों के लिए बाल रोग विशेषज्ञ या बाल मानसिक-स्वास्थ्य विशेषज्ञ से सलाह लें।',
           'Meet a qualified doctor, clinical psychologist or psychiatrist if symptoms persist, worsen, affect daily life or raise safety concerns. For children, consult a pediatrician or child mental-health professional.'),
-          style: const TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4)),
+          style: const TextStyle(fontSize: 12, color: const Color(0xFF526457), height: 1.4)),
       ]),
     );
   }
