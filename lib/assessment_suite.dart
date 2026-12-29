@@ -256,6 +256,15 @@ final gad7 = AssessmentSpec(id:'GAD-7',title:'GAD-7',subtitle:'General anxiety �
  source:'Spitzer et al.; PHQ/GAD screeners public domain. No permission required.',
  options:['Not at all','Several days','More than half the days','Nearly every day'],
  questions:['Feeling nervous, anxious, or on edge?','Not being able to stop or control worrying?','Worrying too much about different things?','Trouble relaxing?','Being so restless that it is hard to sit still?','Becoming easily annoyed or irritable?','Feeling afraid, as if something awful might happen?'].map(AssessmentQuestion.new).toList());
+const phq2 = AssessmentSpec(id:'PHQ-2',title:'PHQ-2',subtitle:'Depression • Initial screen • Adults 18+',minAge:18,maxAge:120,kind:'four',
+ instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
+ source:'Kroenke et al.; PHQ-2 is a public-domain screening instrument.',
+ options:['Not at all','Several days','More than half the days','Nearly every day'],
+ questions:[
+   AssessmentQuestion('Little interest or pleasure in doing things?'),
+   AssessmentQuestion('Feeling down, depressed, or hopeless?'),
+ ]);
+
 const gad2 = AssessmentSpec(id:'GAD-2',title:'GAD-2',subtitle:'Anxiety • Initial screen • Adults 18+',minAge:18,maxAge:120,kind:'four',
  instruction:'Over the last 2 weeks, how often have you been bothered by the following problems?',
  source:'Kroenke et al.; abbreviated GAD public-domain screener.',
@@ -425,10 +434,11 @@ const psc35 = AssessmentSpec(
 
 class AssessmentSuitePage extends StatefulWidget {
   const AssessmentSuitePage({super.key, required this.age, required this.hindi,
-    required this.onStartPhq9, required this.onCompleted});
+    required this.onStartPhq9, required this.onStartPhq2, required this.onCompleted});
   final int? age;
   final bool hindi;
   final ValueChanged<int> onStartPhq9;
+  final ValueChanged<int> onStartPhq2;
   final AssessmentSaveCallback onCompleted;
   @override
   State<AssessmentSuitePage> createState() => _AssessmentSuitePageState();
@@ -513,6 +523,10 @@ class _AssessmentSuitePageState extends State<AssessmentSuitePage> {
         _sectionTitle(tr('वयस्क • 18+', 'Adults • 18+')),
         _card('PHQ-9', tr('डिप्रेशन लक्षण • पिछले 2 सप्ताह', 'Depression symptoms • Past 2 weeks'),
           tr('उपलब्ध', 'Available'), assessmentAge != null && assessmentAge! >= 18, assessmentAge != null && assessmentAge! >= 18 ? () => widget.onStartPhq9(assessmentAge!) : null),
+        _card('PHQ-2', tr('अवसाद • शुरुआती जाँच • 2 प्रश्न', 'Depression • Initial screen • 2 items'),
+          assessmentAge == null ? tr('उम्र चुनें', 'Select age') : assessmentAge! >= 18 ? tr('उपलब्ध', 'Available') : tr('आयु के लिए नहीं', 'Not age-eligible'),
+          assessmentAge != null && assessmentAge! >= 18,
+          assessmentAge != null && assessmentAge! >= 18 ? () => widget.onStartPhq2(assessmentAge!) : null),
         _assessmentCard(gad7),
         _assessmentCard(gad2),
         _assessmentCard(dass21),
@@ -689,13 +703,14 @@ class AssessmentReportPage extends StatelessWidget {
 
   AssessmentSpec? get spec {
     final id = record['test']?.toString();
-    for (final s in <AssessmentSpec>[gad2,gad7,cesd,scaredChild,scaredParent,dass21,gds15,gds30,phqA,psc17,psc35]) {
+    for (final s in <AssessmentSpec>[phq2,gad2,gad7,cesd,scaredChild,scaredParent,dass21,gds15,gds30,phqA,psc17,psc35]) {
       if (s.id == id) return s;
     }
     return null;
   }
 
   String ranges(String id) {
+    if (id == 'PHQ-2') return tr('0–2 कम • 3–6 आगे विस्तृत अवसाद आकलन सुझाया जाता है।','0–2 below initial screening threshold • 3–6 further depression assessment suggested.');
     if (id == 'PHQ-9' || id == 'PHQ-A') return tr(
       '0–4 न्यूनतम • 5–9 हल्का • 10–14 मध्यम • 15–19 मध्यम से गंभीर • 20–27 गंभीर',
       '0–4 Minimal • 5–9 Mild • 10–14 Moderate • 15–19 Moderately severe • 20–27 Severe');
@@ -810,7 +825,7 @@ class AssessmentReportPage extends StatelessWidget {
     if(translations.containsKey(q)) return translations[q]!;
     if(id.startsWith('SCARED')) return _scaredHindi(q);
     if(id=='GDS-15'||id=='GDS-30') return _gdsHindi(q);
-    if(id=='PHQ-A') return _phqHindi(q);
+    if(id=='PHQ-A' || id=='PHQ-2') return _phqHindi(q);
     return q;
   }
   String _scaredHindi(String q) {
@@ -866,7 +881,8 @@ class AssessmentReportPage extends StatelessWidget {
   String _phqHindi(String q) {
     const m=<String,String>{
       'Feeling down, depressed, irritable, or hopeless?':'उदास, अवसादग्रस्त, चिड़चिड़ा या निराश महसूस करना?',
-      'Little interest or pleasure in doing things?':'कामों में रुचि या आनंद कम होना?','Trouble falling asleep, staying asleep, or sleeping too much?':'नींद आने, सोते रहने या बहुत अधिक सोने में कठिनाई?',
+      'Feeling down, depressed, or hopeless?':'उदास, अवसादग्रस्त या निराश महसूस करना?',
+      'Little interest or pleasure in doing things?':'काम करने या पसंदीदा गतिविधियों में रुचि या आनंद कम होना?','Trouble falling asleep, staying asleep, or sleeping too much?':'नींद आने, सोते रहने या बहुत अधिक सोने में कठिनाई?',
       'Poor appetite, weight loss, or overeating?':'भूख कम लगना, वजन घटना या बहुत अधिक खाना?','Feeling tired, or having little energy?':'थकान या ऊर्जा की कमी महसूस करना?',
       'Feeling bad about yourself—or feeling that you are a failure, or that you have let yourself or your family down?':'अपने बारे में बुरा महसूस करना, खुद को असफल समझना या परिवार को निराश करने का भाव?',
       'Trouble concentrating on things like school work, reading, or watching TV?':'पढ़ाई, पढ़ने या टीवी देखने जैसी गतिविधियों में ध्यान लगाने में कठिनाई?',
