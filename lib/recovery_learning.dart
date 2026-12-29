@@ -418,6 +418,7 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
               ),
             ),
           ]),
+        ),
     ]),
   );
 }
