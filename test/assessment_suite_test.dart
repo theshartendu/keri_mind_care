@@ -93,6 +93,7 @@ void main() {
         age: 12,
         hindi: true,
         onStartPhq9: (_) {},
+        onStartPhq2: (_) {},
         onCompleted: (result) async {},
       ),
     ));
@@ -100,6 +101,35 @@ void main() {
     expect(find.text('BDI-II'), findsNothing);
     await tester.scrollUntilVisible(find.text('PSC-35'), 350);
     expect(find.text('PSC-35'), findsOneWidget);
+  });
+
+  test('PHQ-2 contains two questions and uses the standard initial-screen threshold', () {
+    expect(phq2.questions, hasLength(2));
+    expect(phq2.minAge, 18);
+    expect(phq2.maxAge, 120);
+    expect(phq2.score([0, 0], 30)['score'], 0);
+    expect(phq2.score([1, 1], 30)['score'], 2);
+    expect(phq2.score([1, 2], 30)['score'], 3);
+    expect(phq2.score([1, 2], 30)['band'], contains('Positive'));
+  });
+
+  testWidgets('PHQ-2 card launches its dedicated PHQ-9-style flow callback for adults', (tester) async {
+    int? launchedAge;
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentSuitePage(
+        age: 30,
+        hindi: false,
+        onStartPhq9: (_) {},
+        onStartPhq2: (age) => launchedAge = age,
+        onCompleted: (result) async {},
+      ),
+    ));
+    final card = find.byKey(const ValueKey('assessment-card-PHQ-2'));
+    await tester.scrollUntilVisible(card, 320);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ListTile>(card).onTap, isNotNull);
+    tester.widget<ListTile>(card).onTap!.call();
+    expect(launchedAge, 30);
   });
 
   test('brief screeners return the expected maximum scores and thresholds', () {
