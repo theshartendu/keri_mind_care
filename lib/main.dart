@@ -531,49 +531,138 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
 
-  Widget _moodCheckIn() => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('आज आपका मन कैसा है?', 'How are you feeling today?'),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 5),
-        Text(tr('कोई सही या गलत जवाब नहीं। बस अपने एहसास को पहचानें।',
-          'There is no right or wrong answer. Just notice how you feel.'),
-          style: const TextStyle(color: Color(0xFF526457))),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final item in [
-            (tr('अच्छा', 'Good'), '🙂'),
-            (tr('ठीक-ठाक', 'Okay'), '😐'),
-            (tr('परेशान', 'Low'), '😟'),
-            (tr('बहुत भारी', 'Overwhelmed'), '😔'),
-          ])
-            ChoiceChip(
-              label: Text(item.$2 + '  ' + item.$1),
-              selected: _homeMood == item.$1,
-              onSelected: (_) => setState(() => _homeMood = item.$1),
+  Widget _moodCheckIn() {
+    final moodOptions = <(String, String, String)>[
+      ('good', '🙂', tr('अच्छा', 'Good')),
+      ('okay', '😐', tr('ठीक-ठाक', 'Okay')),
+      ('low', '😟', tr('परेशान', 'Low')),
+      ('overwhelmed', '😔', tr('बहुत भारी', 'Overwhelmed')),
+    ];
+    String title = '';
+    String message = '';
+    String actionLabel = '';
+    IconData actionIcon = Icons.arrow_forward_rounded;
+    int? destination;
+    switch (_homeMood) {
+      case 'good':
+        title = tr('अच्छा लगा सुनकर!', 'Glad to hear that!');
+        message = tr(
+          'इस अच्छे एहसास को थोड़ा समय दें। आज की कोई एक अच्छी बात याद करें या उसे किसी अपने के साथ बाँटें।',
+          'Give this good feeling a little space. Notice one good thing about today, or share it with someone you care about.',
+        );
+        actionLabel = tr('आज की अच्छी बात याद करें', 'Reflect on one good thing');
+        actionIcon = Icons.favorite_border_rounded;
+        break;
+      case 'okay':
+        title = tr('ठीक-ठाक होना भी ठीक है।', 'It is okay to feel just okay.');
+        message = tr(
+          'अपने ऊपर दबाव न डालें। थोड़ा पानी पिएँ, आराम से साँस लें और आज के लिए एक छोटा, आसान काम चुनें।',
+          'There is no need to put pressure on yourself. Have some water, take a gentle breath, and choose one small, manageable task for today.',
+        );
+        actionLabel = tr('छोटे अभ्यास देखें', 'Explore simple practices');
+        destination = 2;
+        actionIcon = Icons.self_improvement_rounded;
+        break;
+      case 'low':
+        title = tr('लगता है आज कुछ मुश्किल है।', 'It sounds like today feels difficult.');
+        message = tr(
+          'आपको यह सब अकेले संभालने की जरूरत नहीं। किसी भरोसेमंद व्यक्ति से बात करें और अभी के लिए 5-4-3-2-1 ग्राउंडिंग अभ्यास आजमाएँ।',
+          'You do not have to handle everything alone. Consider talking with someone you trust, and try the 5-4-3-2-1 grounding practice for now.',
+        );
+        actionLabel = tr('ग्राउंडिंग और सहायक अभ्यास', 'Grounding and supportive practices');
+        destination = 2;
+        actionIcon = Icons.spa_outlined;
+        break;
+      case 'overwhelmed':
+        title = tr('अभी आपको सहारे की जरूरत हो सकती है।', 'You may need some support right now.');
+        message = tr(
+          'कृपया अकेले न रहें। किसी भरोसेमंद व्यक्ति को अभी बताएं। Tele-MANAS 14416 पर बात कर सकते हैं। तत्काल खतरा हो तो 112 या नजदीकी अस्पताल से मदद लें।',
+          'Please do not stay alone. Tell someone you trust now. You can call Tele-MANAS at 14416. If you are in immediate danger, call 112 or go to the nearest hospital.',
+        );
+        actionLabel = tr('सहायता के विकल्प देखें', 'View support options');
+        destination = 3;
+        actionIcon = Icons.support_agent_rounded;
+        break;
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('आज आपका मन कैसा है?', 'How are you feeling today?'),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 5),
+          Text(tr('कोई सही या गलत जवाब नहीं। बस अपने एहसास को पहचानें।',
+            'There is no right or wrong answer. Just notice how you feel.'),
+            style: const TextStyle(color: Color(0xFF526457))),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final item in moodOptions)
+              ChoiceChip(
+                label: Text(item.$2 + '  ' + item.$3),
+                selected: _homeMood == item.$1,
+                onSelected: (selected) => setState(() => _homeMood = selected ? item.$1 : null),
+              ),
+          ]),
+          if (_homeMood != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE4E8D8),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFC9D4C5)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 6),
+                Text(message, style: const TextStyle(height: 1.45)),
+                const SizedBox(height: 10),
+                if (_homeMood == 'good')
+                  OutlinedButton.icon(
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        icon: const Icon(Icons.favorite_outline_rounded, color: KeRiMindCareApp.teal),
+                        title: Text(tr('आज की एक अच्छी बात', 'One good thing about today')),
+                        content: Text(tr(
+                          'आज किस छोटी या बड़ी बात ने आपको अच्छा महसूस कराया? मन ही मन उसे याद करें या चाहें तो किसी अपने के साथ बाँटें।',
+                          'What is one small or big thing that made you feel good today? Take a moment to remember it, or share it with someone you care about.',
+                        )),
+                        actions: [TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text(tr('ठीक है', 'Done')),
+                        )],
+                      ),
+                    ),
+                    icon: Icon(actionIcon),
+                    label: Text(actionLabel),
+                  )
+                else
+                  FilledButton.tonalIcon(
+                    onPressed: destination == null ? null : () => setState(() => tab = destination!),
+                    icon: Icon(actionIcon),
+                    label: Text(actionLabel),
+                  ),
+              ]),
             ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => setState(() => _homeMood = null),
+                child: Text(tr('चयन हटाएँ', 'Clear selection')),
+              ),
+            ),
+          ],
+          const SizedBox(height: 2),
+          Text(tr('यह चयन केवल इसी स्क्रीन पर रहता है; इसे रिकॉर्ड या साझा नहीं किया जाता।',
+            'This selection stays on this screen; it is not recorded or shared.'),
+            style: const TextStyle(fontSize: 11, color: Color(0xFF526457))),
         ]),
-        if (_homeMood != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            tr('अपना एहसास पहचानना भी एक छोटा कदम है। अगर मन भारी है, तो मदद वाले सेक्शन में छोटे अभ्यास और सहायता उपलब्ध हैं।',
-              'Noticing how you feel is a meaningful first step. If things feel heavy, the support section has grounding practices and ways to reach help.'),
-            style: const TextStyle(height: 1.4, fontWeight: FontWeight.w500),
-          ),
-          Align(alignment: Alignment.centerRight, child: TextButton(
-            onPressed: () => setState(() { _homeMood = null; tab = 3; }),
-            child: Text(tr('सहायता देखें', 'Explore support')),
-          )),
-        ],
-        const SizedBox(height: 2),
-        Text(tr('यह चयन केवल इसी स्क्रीन पर रहता है; इसे रिकॉर्ड या साझा नहीं किया जाता।',
-          'This selection stays on this screen; it is not recorded or shared.'),
-          style: const TextStyle(fontSize: 11, color: Color(0xFF526457))),
-      ]),
-    ),
-  );
+      ),
+    );
+  }
 
   Widget homePage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(
