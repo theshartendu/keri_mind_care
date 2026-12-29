@@ -351,7 +351,7 @@ class _HomeShellState extends State<HomeShell> {
           : pages[tab]),
         Padding(padding: const EdgeInsets.only(bottom: 7, top: 2), child: Text(
           'Developed by Shartendu  •  ' + tr('मन को समझें, खुद का साथ दें।', 'Understand your mind. Be kind to yourself.'),
-          textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: Colors.blueGrey),
+          textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: const Color(0xFF526457)),
         )),
       ]),
       bottomNavigationBar: NavigationBar(
@@ -379,7 +379,7 @@ class _HomeShellState extends State<HomeShell> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 5),
-      Text(subtitle, style: const TextStyle(color: Colors.blueGrey)),
+      Text(subtitle, style: const TextStyle(color: const Color(0xFF526457))),
     ]),
   );
 
@@ -398,9 +398,9 @@ class _HomeShellState extends State<HomeShell> {
   Widget info(String title, String body, IconData icon, {bool warning = false}) => Container(
     width: double.infinity, padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: warning ? const Color(0xFFFFF3E9) : const Color(0xFFEAF4F1),
+      color: warning ? const Color(0xFFFFF3E9) : const Color(0xFFE4E8D8),
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: warning ? const Color(0xFFF2D4BC) : const Color(0xFFD8EAE4)),
+      border: Border.all(color: warning ? const Color(0xFFF2D4BC) : const Color(0xFFC9D4C5)),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(icon, color: warning ? Colors.deepOrange : KeRiMindCareApp.teal),
@@ -470,7 +470,7 @@ class _HomeShellState extends State<HomeShell> {
     const SizedBox(height: 5),
     Text(tr('किस टेस्ट का क्या उद्देश्य है और वह किन पहलुओं को समझने में मदद करता है।',
       'Learn who each assessment is for and what it is designed to explore.'),
-      style: const TextStyle(color: Colors.blueGrey)),
+      style: const TextStyle(color: const Color(0xFF526457))),
     const SizedBox(height: 12),
     _guideCard('PHQ-9','अवसाद के लक्षण','Depression symptoms','वयस्कों के लिए; पिछले दो सप्ताह के अनुभवों पर आधारित।','For adults; asks about experiences over the previous two weeks.','मनोदशा, रुचि, नींद, ऊर्जा, भूख, एकाग्रता और आत्म-हानि संबंधी विचार।','Mood, interest, sleep, energy, appetite, concentration and thoughts of self-harm.','अवसाद से जुड़े लक्षणों की गंभीरता और सुरक्षा संबंधी चिंता।','Severity of depressive symptoms and possible safety concerns.'),
     _guideCard('PHQ-2','अवसाद की शुरुआती जाँच','Initial depression screen','वयस्कों के लिए दो प्रश्नों वाली संक्षिप्त स्क्रीनिंग।','A brief two-item screen for adults.','रुचि या आनंद में कमी और उदासी/निराशा।','Reduced interest or pleasure and low mood or hopelessness.','आगे विस्तृत अवसाद आकलन की जरूरत का संकेत।','Whether a fuller depression assessment may be needed.'),
@@ -558,7 +558,7 @@ class _HomeShellState extends State<HomeShell> {
       Text(
         tr('पिछले 2 सप्ताहों में, आप इन समस्याओं से कितनी बार परेशान रहे/रही हैं?',
            'Over the last 2 weeks, how often have you been bothered by these problems?'),
-        style: const TextStyle(color: Colors.blueGrey),
+        style: const TextStyle(color: const Color(0xFF526457)),
       ),
       const SizedBox(height: 18),
       Card(child: Padding(
@@ -625,7 +625,7 @@ class _HomeShellState extends State<HomeShell> {
       ]),
       ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (questionIndex + 1) / 9, minHeight: 7)),
       const SizedBox(height: 24),
-      Text(tr('पिछले 2 सप्ताहों में, आप इस समस्या से कितनी बार परेशान रहे/रही हैं?', 'Over the last 2 weeks, how often have you been bothered by this problem?'), style: const TextStyle(color: Colors.blueGrey)),
+      Text(tr('पिछले 2 सप्ताहों में, आप इस समस्या से कितनी बार परेशान रहे/रही हैं?', 'Over the last 2 weeks, how often have you been bothered by this problem?'), style: const TextStyle(color: const Color(0xFF526457))),
       const SizedBox(height: 18),
       Card(child: Padding(padding: const EdgeInsets.all(22), child: Text(hi ? q.hi : q.en, style: const TextStyle(fontSize: 21, height: 1.4, fontWeight: FontWeight.w700)))),
       const SizedBox(height: 12),
@@ -660,7 +660,7 @@ class _HomeShellState extends State<HomeShell> {
       const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text(score.toString(), style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, color: KeRiMindCareApp.teal)),
-        Text(isPhq2 ? ' / 6' : ' / 27', style: const TextStyle(color: Colors.blueGrey)),
+        Text(isPhq2 ? ' / 6' : ' / 27', style: const TextStyle(color: const Color(0xFF526457))),
       ]),
       Text(isPhq2 ? phq2Band(score, hi) : band(score, hi), style: const TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
@@ -670,7 +670,7 @@ class _HomeShellState extends State<HomeShell> {
         info(tr('सुरक्षा सहायता जरूरी', 'Safety support is important'), tr('प्रश्न 9 पर दिया गया जवाब तत्काल मानवीय सहायता और पेशेवर मूल्यांकन की जरूरत का संकेत हो सकता है। Tele-MANAS 14416 या आपातकाल में 112 से संपर्क करें।', 'Your answer to item 9 deserves prompt human support and professional assessment. Contact Tele-MANAS 14416 or emergency services at 112 if in immediate danger.'), Icons.health_and_safety, warning: true),
       ],
       const SizedBox(height: 10),
-      Text(tr('यह स्क्रीनिंग परिणाम है, चिकित्सकीय निदान नहीं।', 'This is a screening result, not a clinical diagnosis.'), style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+      Text(tr('यह स्क्रीनिंग परिणाम है, चिकित्सकीय निदान नहीं।', 'This is a screening result, not a clinical diagnosis.'), style: const TextStyle(fontSize: 12, color: const Color(0xFF526457))),
       const SizedBox(height: 12),
       FilledButton.icon(
         onPressed: () => Navigator.push(context, MaterialPageRoute(
@@ -693,7 +693,7 @@ class _HomeShellState extends State<HomeShell> {
       const Text('14416', style: TextStyle(fontSize: 36, color: KeRiMindCareApp.teal, fontWeight: FontWeight.w900)),
       const Text('1800-89-14416  •  24×7  •  Toll-free'),
       const SizedBox(height: 8),
-      Text(tr('कॉल करने के लिए मोबाइल नेटवर्क जरूरी है। यह ऐप कॉल अपने आप शुरू नहीं करता।', 'A mobile network is required. This app does not place calls automatically.'), style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+      Text(tr('कॉल करने के लिए मोबाइल नेटवर्क जरूरी है। यह ऐप कॉल अपने आप शुरू नहीं करता।', 'A mobile network is required. This app does not place calls automatically.'), style: const TextStyle(fontSize: 12, color: const Color(0xFF526457))),
     ]))),
     section(tr('घर पर किए जा सकने वाले सहायक अभ्यास', 'Supportive practices you can try at home'), [
       tr('धीमी और सहज साँस: आराम से बैठें और बिना जोर लगाए धीरे साँस लें। असहजता हो तो रोक दें।', 'Gentle breathing: Sit comfortably and breathe slowly without forcing it. Stop if uncomfortable.'),
@@ -778,7 +778,7 @@ class _HomeShellState extends State<HomeShell> {
     child: Text(tr(
       'स्रोत: भारत सरकार का Tele-MANAS पोर्टल और स्वास्थ्य एवं परिवार कल्याण मंत्रालय। आधिकारिक वेबसाइट: telemanas.mohfw.gov.in',
       'Sources: Government of India Tele-MANAS portal and Ministry of Health and Family Welfare. Official website: telemanas.mohfw.gov.in',
-    ), style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
+    ), style: const TextStyle(fontSize: 11, color: const Color(0xFF526457))),
   );
 }
 
@@ -835,7 +835,7 @@ class _ProfileEditorState extends State<ProfileEditor> {
       Text(hi
         ? 'Gender वैकल्पिक है। उम्र के अनुसार उपयुक्त स्क्रीनिंग विकल्प दिखाए जाते हैं; स्कोर में gender-based बदलाव नहीं किया जाता।'
         : 'Gender is optional. Age is used to show age-appropriate screening options; no gender-based score adjustment is applied.',
-        style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
+        style: const TextStyle(fontSize: 11, color: const Color(0xFF526457))),
     ])));
   }
 }
