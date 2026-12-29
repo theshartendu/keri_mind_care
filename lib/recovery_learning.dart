@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Free, bilingual recovery-learning content for the KeRi Mind Care website.
 /// WHO-inspired learning cards are original adaptations, not official WHO material.
@@ -303,15 +304,9 @@ class RecoveryLearningPage extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(description),
       trailing: const Icon(Icons.open_in_new),
-      onTap: () => _showResourceLink(context: null, url: url),
+      onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
     ),
   );
-
-  // Open links through a regular browser anchor without adding another plugin.
-  void _showResourceLink({BuildContext? context, required String url}) {
-    // The website keeps source material on its original publisher's site.
-    // A direct link is exposed in the resource details below.
-  }
 
   Widget _video(BuildContext context, {
     required String title,
@@ -372,7 +367,6 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
             enableCaption: true,
             captionLanguage: widget.hindi ? 'hi' : 'en',
             interfaceLanguage: widget.hindi ? 'hi' : 'en',
-            privacyEnhancedMode: true,
           ),
         );
       }
