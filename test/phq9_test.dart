@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keri_mind_care/main.dart';
 
 void main() {
+  test('PHQ-2 contains exactly two items', () {
+    expect(phq2Questions, hasLength(2));
+    expect(phq2Band(2, false), 'Below initial screening threshold');
+    expect(phq2Band(3, false), 'Further assessment suggested');
+  });
   test('PHQ-9 contains nine items', () {
     expect(questions, hasLength(9));
   });
