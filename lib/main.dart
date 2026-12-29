@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'assessment_suite.dart';
+import 'recovery_learning.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -671,26 +672,7 @@ class _HomeShellState extends State<HomeShell> {
     ])));
   }
 
-  Widget learnPage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    heading(tr('डिप्रेशन को समझें', 'Understanding depression'), tr('सही जानकारी मदद लेने का पहला कदम हो सकती है।', 'Reliable information can be a first step toward support.')),
-    info(tr('डिप्रेशन क्या है?', 'What is depression?'), tr('डिप्रेशन केवल कुछ समय की उदासी नहीं है। यह मनोदशा, रुचि, ऊर्जा, नींद, भूख, एकाग्रता और रोजमर्रा के कामकाज को प्रभावित कर सकता है। इसका अनुभव हर व्यक्ति में अलग हो सकता है।', 'Depression is more than temporary sadness. It can affect mood, interest, energy, sleep, appetite, concentration, and everyday functioning.'), Icons.psychology_alt_outlined),
-    section(tr('संभावित लक्षण', 'Possible symptoms'), [
-      tr('लगातार उदासी या खालीपन', 'Persistent sadness or emptiness'),
-      tr('पहले पसंद की चीजों में रुचि कम होना', 'Losing interest in previously enjoyed activities'),
-      tr('नींद या भूख में बदलाव', 'Changes in sleep or appetite'),
-      tr('थकान या ऊर्जा की कमी', 'Fatigue or low energy'),
-      tr('ध्यान लगाने या निर्णय लेने में कठिनाई', 'Difficulty concentrating or making decisions'),
-      tr('निराशा, अपराधबोध या बेकार महसूस करना', 'Hopelessness, guilt, or feeling worthless'),
-    ]),
-    section(tr('डिप्रेशन के बारे में कुछ सच', 'Some facts about depression'), [
-      tr('यह कमजोरी या चरित्र की कमी नहीं है।', 'It is not weakness or a character flaw.'),
-      tr('मदद और उपचार उपलब्ध हैं।', 'Help and treatment are available.'),
-      tr('किसी भरोसेमंद व्यक्ति से बात करना उपयोगी शुरुआत हो सकती है।', 'Talking with someone you trust can be a helpful first step.'),
-      tr('हर व्यक्ति का उपचार और सुधार का रास्ता अलग हो सकता है।', 'Treatment and recovery can look different for each person.'),
-    ]),
-    info(tr('कब सहायता लें?', 'When to seek help'), tr('यदि लक्षण बने रहें, रोजमर्रा के जीवन को प्रभावित करें, या खुद को नुकसान पहुँचाने के विचार आएँ, तो योग्य स्वास्थ्य विशेषज्ञ से सहायता लें।', 'Seek professional support if symptoms persist, affect daily life, or include thoughts of self-harm.'), Icons.support_agent),
-    sourceNote(),
-  ]));
+  Widget learnPage() => RecoveryLearningPage(hindi: hi);
 
   Widget carePage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     heading(tr('MindCare सहायता केंद्र', 'MindCare support centre'), tr('छोटे कदम, भरोसेमंद जानकारी और मानवीय सहायता।', 'Small steps, reliable information, and human support.')),
