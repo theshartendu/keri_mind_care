@@ -105,6 +105,23 @@ const questions = <Question>[
   Question('Thoughts that you would be better off dead, or of hurting yourself in some way', 'ऐसे विचार कि आप मर जाते तो अच्छा होता, या किसी तरह खुद को नुकसान पहुँचाने के विचार'),
 ];
 
+const phq2Questions = <Question>[
+  Question('Little interest or pleasure in doing things?', 'काम करने या पसंदीदा गतिविधियों में रुचि या आनंद कम होना?'),
+  Question('Feeling down, depressed, or hopeless?', 'उदास, अवसादग्रस्त या निराश महसूस करना?'),
+];
+
+String phq2Band(int score, bool hi) => score >= 3
+    ? (hi ? 'आगे विस्तृत आकलन सुझाया जाता है' : 'Further assessment suggested')
+    : (hi ? 'इस शुरुआती जाँच में सीमा से नीचे' : 'Below initial screening threshold');
+
+String phq2Guidance(int score, bool hi) => score >= 3
+    ? (hi
+        ? 'आपके जवाब बताते हैं कि अवसाद के लक्षणों का विस्तृत आकलन उपयोगी होगा। PHQ-9 पूरा करने या योग्य स्वास्थ्यकर्मी/मानसिक स्वास्थ्य विशेषज्ञ से बात करने पर विचार करें। यह परिणाम निदान नहीं है।'
+        : 'Your answers suggest that a fuller assessment of depressive symptoms may be helpful. Consider completing the PHQ-9 or speaking with a qualified health professional. This result is not a diagnosis.')
+    : (hi
+        ? 'इस संक्षिप्त जाँच में स्कोर निर्धारित सीमा से नीचे है। यदि परेशानी बनी रहती है, बढ़ती है या रोजमर्रा के जीवन को प्रभावित करती है, तो सहायता लें। कम स्कोर होने पर भी मदद लेना उचित है।'
+        : 'This brief screen is below its suggested threshold. If concerns persist, worsen, or affect daily life, seek support. A low score does not mean you cannot ask for help.');
+
 String band(int score, bool hi) {
   if (score <= 4) return hi ? 'न्यूनतम लक्षण सीमा' : 'Minimal symptom range';
   if (score <= 9) return hi ? 'हल्की लक्षण सीमा' : 'Mild symptom range';
@@ -133,6 +150,10 @@ class _HomeShellState extends State<HomeShell> {
   bool consent = false;
   int tab = 0;
   bool takingTest = false;
+  bool takingPhq2 = false;
+  int phq2QuestionIndex = 0;
+  int _phq2ParticipantAge = 18;
+  List<int?> phq2Answers = List<int?>.filled(2, null);
   bool showLatestReport = false;
   int questionIndex = 0;
   int _phq9ParticipantAge = 18;
@@ -207,6 +228,43 @@ class _HomeShellState extends State<HomeShell> {
 
   int? get age => int.tryParse((data['profile'] as Map)['age']?.toString() ?? '');
 
+  void startPhq2(int participantAge) {
+    if (participantAge < 18) return;
+    _phq2ParticipantAge = participantAge;
+    setState(() {
+      phq2Answers = List<int?>.filled(2, null);
+      phq2QuestionIndex = 0;
+      takingPhq2 = true;
+      takingTest = false;
+      showLatestReport = false;
+      tab = 1;
+      latest = null;
+    });
+  }
+
+  Future<void> finishPhq2() async {
+    if (phq2Answers.length != 2 || phq2Answers.any((answer) => answer == null)) return;
+    final score = phq2Answers.fold<int>(0, (sum, answer) => sum + (answer ?? 0));
+    final result = <String, dynamic>{
+      'test': 'PHQ-2',
+      'age': _phq2ParticipantAge,
+      'score': score,
+      'maxScore': 6,
+      'band': phq2Band(score, hi),
+      'date': DateTime.now().toIso8601String(),
+      'safetyFlag': false,
+      'answers': phq2Answers.map((answer) => answer ?? 0).toList(),
+    };
+    final history = List<dynamic>.from(data['history'] as List? ?? []);
+    history.insert(0, result);
+    data['history'] = history.take(30).toList();
+    latest = result;
+    takingPhq2 = false;
+    showLatestReport = true;
+    if (mounted) setState(() {});
+    await persist();
+  }
+
   void startTest(int participantAge) {
     _phq9ParticipantAge = participantAge;
     if (participantAge < 18) {
@@ -278,7 +336,7 @@ class _HomeShellState extends State<HomeShell> {
         actions: [TextButton(onPressed: () => setState(() => hi = !hi), child: Text(hi ? 'EN' : 'हिं')), const SizedBox(width: 8)],
       ),
       body: loading ? const Center(child: CircularProgressIndicator()) : Column(children: [
-        Expanded(child: takingTest ? testPage() : showLatestReport && latest != null
+        Expanded(child: takingPhq2 ? phq2Page() : takingTest ? testPage() : showLatestReport && latest != null
           ? AssessmentReportPage(record: latest!, hindi: hi, onClose: () => setState(() { showLatestReport = false; tab = 1; }))
           : pages[tab]),
         Padding(padding: const EdgeInsets.only(bottom: 7, top: 2), child: Text(
@@ -288,7 +346,7 @@ class _HomeShellState extends State<HomeShell> {
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (index) => setState(() { takingTest = false; showLatestReport = false; tab = index; }),
+        onDestinationSelected: (index) => setState(() { takingTest = false; takingPhq2 = false; showLatestReport = false; tab = index; }),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: labels[0]),
           NavigationDestination(icon: const Icon(Icons.fact_check_outlined), selectedIcon: const Icon(Icons.fact_check), label: labels[1]),
@@ -405,6 +463,7 @@ class _HomeShellState extends State<HomeShell> {
       style: const TextStyle(color: Colors.blueGrey)),
     const SizedBox(height: 12),
     _guideCard('PHQ-9','अवसाद के लक्षण','Depression symptoms','वयस्कों के लिए; पिछले दो सप्ताह के अनुभवों पर आधारित।','For adults; asks about experiences over the previous two weeks.','मनोदशा, रुचि, नींद, ऊर्जा, भूख, एकाग्रता और आत्म-हानि संबंधी विचार।','Mood, interest, sleep, energy, appetite, concentration and thoughts of self-harm.','अवसाद से जुड़े लक्षणों की गंभीरता और सुरक्षा संबंधी चिंता।','Severity of depressive symptoms and possible safety concerns.'),
+    _guideCard('PHQ-2','अवसाद की शुरुआती जाँच','Initial depression screen','वयस्कों के लिए दो प्रश्नों वाली संक्षिप्त स्क्रीनिंग।','A brief two-item screen for adults.','रुचि या आनंद में कमी और उदासी/निराशा।','Reduced interest or pleasure and low mood or hopelessness.','आगे विस्तृत अवसाद आकलन की जरूरत का संकेत।','Whether a fuller depression assessment may be needed.'),
     _guideCard('GAD-2','चिंता की शुरुआती जाँच','Initial anxiety screen','वयस्कों के लिए संक्षिप्त स्क्रीनिंग।','A brief screen for adults.','घबराहट और चिंता पर नियंत्रण की कठिनाई।','Nervousness and difficulty controlling worry.','आगे विस्तृत चिंता आकलन की जरूरत का संकेत।','Whether a fuller anxiety assessment may be needed.'),
     _guideCard('GAD-7','सामान्यीकृत चिंता के लक्षण','General anxiety symptoms','वयस्कों के लिए।','For adults.','चिंता, बेचैनी, अत्यधिक चिंता और उससे जुड़ी कठिनाइयाँ।','Worry, nervousness, restlessness and related difficulties.','चिंता के लक्षणों का स्तर और आगे सहायता की जरूरत।','Level of anxiety symptoms and possible need for support.'),
     _guideCard('DASS-21','अवसाद, चिंता और तनाव','Depression, anxiety and stress','वयस्कों के लिए।','For adults.','पिछले सप्ताह के अवसाद, चिंता और तनाव के लक्षण अलग-अलग।','Depression, anxiety and stress symptoms over the past week, reported separately.','तीनों क्षेत्रों में किसमें अधिक परेशानी हो सकती है।','Which of the three areas may be causing greater difficulty.'),
@@ -449,6 +508,7 @@ class _HomeShellState extends State<HomeShell> {
     age: age,
     hindi: hi,
     onStartPhq9: startTest,
+    onStartPhq2: startPhq2,
     onCompleted: (result) async {
       final history = List<dynamic>.from(data['history'] as List? ?? []);
       history.insert(0, result);
@@ -461,6 +521,88 @@ class _HomeShellState extends State<HomeShell> {
       }
     },
   );
+
+  Widget phq2Page() {
+    final q = phq2Questions[phq2QuestionIndex];
+    final options = hi
+        ? ['बिल्कुल नहीं', 'कई दिन', 'आधे से अधिक दिन', 'लगभग हर दिन']
+        : ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'];
+    final progress = (phq2QuestionIndex + 1) / 2;
+    return page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        IconButton(
+          onPressed: () => setState(() => takingPhq2 = false),
+          icon: const Icon(Icons.close),
+        ),
+        Expanded(child: Text(
+          'PHQ-2  •  ' + tr('प्रश्न ', 'Question ') + (phq2QuestionIndex + 1).toString() + '/2',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        )),
+        Text((progress * 100).round().toString() + '%'),
+      ]),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: LinearProgressIndicator(value: progress, minHeight: 7),
+      ),
+      const SizedBox(height: 24),
+      Text(
+        tr('पिछले 2 सप्ताहों में, आप इन समस्याओं से कितनी बार परेशान रहे/रही हैं?',
+           'Over the last 2 weeks, how often have you been bothered by these problems?'),
+        style: const TextStyle(color: Colors.blueGrey),
+      ),
+      const SizedBox(height: 18),
+      Card(child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Text(hi ? q.hi : q.en,
+          style: const TextStyle(fontSize: 21, height: 1.4, fontWeight: FontWeight.w700)),
+      )),
+      const SizedBox(height: 12),
+      ...List.generate(4, (i) => Card(child: RadioListTile<int>(
+        value: i,
+        groupValue: phq2Answers[phq2QuestionIndex],
+        onChanged: (value) => setState(() => phq2Answers[phq2QuestionIndex] = value),
+        title: Text(options[i]),
+      ))),
+      const SizedBox(height: 18),
+      Row(children: [
+        OutlinedButton.icon(
+          onPressed: phq2QuestionIndex == 0
+              ? null
+              : () => setState(() => phq2QuestionIndex--),
+          icon: const Icon(Icons.arrow_back),
+          label: Text(tr('पिछला', 'Back')),
+        ),
+        const Spacer(),
+        FilledButton.icon(
+          onPressed: phq2Answers[phq2QuestionIndex] == null ? null : () {
+            if (phq2QuestionIndex == 0) {
+              setState(() => phq2QuestionIndex = 1);
+            } else {
+              finishPhq2();
+            }
+          },
+          icon: Icon(phq2QuestionIndex == 1 ? Icons.check : Icons.arrow_forward),
+          label: Text(phq2QuestionIndex == 1
+              ? tr('परिणाम देखें', 'See result')
+              : tr('अगला', 'Next')),
+        ),
+      ]),
+      const SizedBox(height: 16),
+      info(
+        tr('आपकी निजता', 'Your privacy'),
+        tr('जवाब एन्क्रिप्टेड स्थानीय संग्रह में रखे जाते हैं। ऐप में सर्वर अपलोड या क्लाउड सिंक नहीं है।',
+           'Answers are stored in encrypted local storage. The app has no server upload or cloud sync.'),
+        Icons.lock_outline,
+      ),
+      const SizedBox(height: 10),
+      info(
+        tr('महत्वपूर्ण', 'Important'),
+        tr('यह दो प्रश्नों वाली शुरुआती स्क्रीनिंग है, निदान नहीं। स्कोर 3 या अधिक होने पर PHQ-9 जैसे विस्तृत आकलन पर विचार करें।',
+           'This is a two-item initial screen, not a diagnosis. A score of 3 or more suggests considering a fuller assessment such as the PHQ-9.'),
+        Icons.info_outline,
+      ),
+    ]));
+  }
 
   Widget testPage() {
     final q = questions[questionIndex];
@@ -500,18 +642,19 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget resultCard(Map<String, dynamic> result) {
+    final isPhq2 = result['test'] == 'PHQ-2';
     final score = result['score'] as int? ?? 0;
     final safety = result['safetyFlag'] == true;
     return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(tr('आपका PHQ-9 परिणाम', 'Your PHQ-9 result'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+      Text(isPhq2 ? tr('आपका PHQ-2 परिणाम', 'Your PHQ-2 result') : tr('आपका PHQ-9 परिणाम', 'Your PHQ-9 result'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
       const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text(score.toString(), style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, color: KeRiMindCareApp.teal)),
-        const Text(' / 27', style: TextStyle(color: Colors.blueGrey)),
+        Text(isPhq2 ? ' / 6' : ' / 27', style: const TextStyle(color: Colors.blueGrey)),
       ]),
-      Text(band(score, hi), style: const TextStyle(fontWeight: FontWeight.bold)),
+      Text(isPhq2 ? phq2Band(score, hi) : band(score, hi), style: const TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      Text(guidance(score, hi)),
+      Text(isPhq2 ? phq2Guidance(score, hi) : guidance(score, hi)),
       if (safety) ...[
         const SizedBox(height: 12),
         info(tr('सुरक्षा सहायता जरूरी', 'Safety support is important'), tr('प्रश्न 9 पर दिया गया जवाब तत्काल मानवीय सहायता और पेशेवर मूल्यांकन की जरूरत का संकेत हो सकता है। Tele-MANAS 14416 या आपातकाल में 112 से संपर्क करें।', 'Your answer to item 9 deserves prompt human support and professional assessment. Contact Tele-MANAS 14416 or emergency services at 112 if in immediate danger.'), Icons.health_and_safety, warning: true),
