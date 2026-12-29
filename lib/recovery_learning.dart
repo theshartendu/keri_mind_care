@@ -231,8 +231,8 @@ class RecoveryLearningPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                t('यदि कोई वीडियो या अभ्यास आपको असहज करे, उसे रोक दें। मदद लेने के लिए किसी भरोसेमंद व्यक्ति या विशेषज्ञ से संपर्क करें।',
-                  'If a video or exercise makes you uncomfortable, stop it. Reach out to someone you trust or a professional for support.'),
+                t('YouTube वीडियो देखने के लिए इंटरनेट जरूरी है। YouTube अपने प्लेटफॉर्म पर विज्ञापन दिखा सकता है और कुछ वीडियो की उपलब्धता/Embedding उनके प्रकाशक की सेटिंग पर निर्भर करती है। यदि कोई वीडियो न चले या असहज करे, उसे रोकें और जरूरत हो तो मूल चैनल पर देखें।',
+                  'Internet access is required for YouTube videos. YouTube may show platform advertisements, and playback/embedding availability depends on the publisher’s settings. If a video does not play or feels uncomfortable, stop it or open the original channel.'),
                 style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
               ),
             ],
@@ -398,14 +398,26 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
       if (_expanded && _controller != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: YoutubePlayer(
-              controller: _controller!,
-              aspectRatio: 16 / 9,
+          child: Column(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: YoutubePlayer(
+                controller: _controller!,
+                aspectRatio: 16 / 9,
+              ),
             ),
-          ),
-        ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://www.youtube.com/watch?v=\u0024{widget.videoId}'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(widget.hindi ? 'YouTube पर खोलें' : 'Open on YouTube'),
+              ),
+            ),
+          ]),
     ]),
   );
 }
