@@ -20,9 +20,13 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: RecoveryLearningPage(hindi: true),
     ));
+    await tester.scrollUntilVisible(find.text('वीडियो देखें'), 300);
     expect(find.text('वीडियो देखें'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('आज ही एक छोटा अभ्यास करें'), 300);
     expect(find.text('आज ही एक छोटा अभ्यास करें'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('संगीत और शांत धुनें'), 300);
     expect(find.text('संगीत और शांत धुनें'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('Tele-MANAS').last, 300);
     expect(find.textContaining('Tele-MANAS'), findsWidgets);
   });
 }
