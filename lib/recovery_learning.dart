@@ -24,7 +24,7 @@ class RecoveryLearningPage extends StatelessWidget {
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF17324D), Color(0xFF168C83)],
+                    colors: [Color(0xFF234236), Color(0xFF527A5D)],
                   ),
                   borderRadius: BorderRadius.circular(24),
                 ),
@@ -259,7 +259,7 @@ class RecoveryLearningPage extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: const Color(0xFF168C83)),
+      Icon(icon, color: const Color(0xFF527A5D)),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -277,7 +277,7 @@ class RecoveryLearningPage extends StatelessWidget {
   }) => Card(
     margin: const EdgeInsets.only(bottom: 10),
     child: ExpansionTile(
-      leading: Icon(icon, color: const Color(0xFF168C83)),
+      leading: Icon(icon, color: const Color(0xFF527A5D)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(body, maxLines: 3, overflow: TextOverflow.ellipsis),
       childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
@@ -285,7 +285,7 @@ class RecoveryLearningPage extends StatelessWidget {
         ...steps.map((step) => Padding(
           padding: const EdgeInsets.only(top: 9),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.check_circle_outline, size: 18, color: Color(0xFF168C83)),
+            const Icon(Icons.check_circle_outline, size: 18, color: Color(0xFF527A5D)),
             const SizedBox(width: 9),
             Expanded(child: Text(step, style: const TextStyle(height: 1.4))),
           ]),
@@ -299,7 +299,7 @@ class RecoveryLearningPage extends StatelessWidget {
     child: ListTile(
       leading: const CircleAvatar(
         backgroundColor: Color(0xFFEAF4F1),
-        child: Icon(Icons.menu_book_outlined, color: Color(0xFF168C83)),
+        child: Icon(Icons.menu_book_outlined, color: Color(0xFF527A5D)),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(description),
@@ -387,7 +387,7 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFEAF4F1),
           child: Icon(widget.music ? Icons.music_note : Icons.play_circle_outline,
-              color: const Color(0xFF168C83)),
+              color: const Color(0xFF527A5D)),
         ),
         title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text('${widget.creator} • ${widget.language}\n${widget.description}'),
