@@ -54,6 +54,15 @@ class AssessmentSpec {
         'guidance': 'A positive or elevated score needs a clinical conversation; it is not a diagnosis.'};
     }
 
+    if (id == 'PHQ-2') {
+      final score = answers.fold<int>(0, (total, answer) => total + answer);
+      return {
+        'score': score,
+        'maxScore': 6,
+        'band': score >= 3 ? 'Positive initial screen' : 'Below initial screening threshold',
+        'guidance': 'A score of 3 or more suggests follow-up with a fuller depression assessment such as the PHQ-9. This is a screening result, not a diagnosis.',
+      };
+    }
     if (id == 'GAD-2' || id == 'GAD-7') {
       final score = answers.fold<int>(0,(v,a)=>v+a);
       final max = questions.length*3;
@@ -892,6 +901,9 @@ class AssessmentReportPage extends StatelessWidget {
   }
 
   String advice(String id, String band, bool safety) {
+    if (id == 'PHQ-2') return tr(
+      'यह दो प्रश्नों वाली शुरुआती जाँच है। 3 या अधिक स्कोर पर PHQ-9 जैसे विस्तृत आकलन या योग्य स्वास्थ्यकर्मी से बातचीत उपयोगी हो सकती है। कम स्कोर होने पर भी परेशानी बनी रहे तो सहायता लें। यह निदान नहीं है।',
+      'This is a brief two-item initial screen. A score of 3 or more may warrant a fuller assessment such as the PHQ-9 or a conversation with a qualified health professional. Seek support if concerns persist even with a lower score. This is not a diagnosis.');
     if (safety) return tr(
       'सुरक्षा सबसे पहले: अभी अकेले न रहें। किसी भरोसेमंद व्यक्ति को बताएं और आज ही योग्य मानसिक-स्वास्थ्य विशेषज्ञ/डॉक्टर से संपर्क करें। तत्काल खतरे में 112 या नजदीकी अस्पताल जाएँ। Tele-MANAS 14416 पर 24×7 सहायता उपलब्ध है।',
       'Safety first: do not stay alone. Tell someone you trust and contact a qualified mental-health professional or doctor today. If in immediate danger, call 112 or go to a nearby hospital. Tele-MANAS 14416 is available 24×7.');
