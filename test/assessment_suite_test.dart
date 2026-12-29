@@ -133,6 +133,12 @@ void main() {
   });
 
   test('brief screeners return the expected maximum scores and thresholds', () {
+    expect(phq2.questions, hasLength(2));
+    expect(phq2.score([0, 0], 30)['score'], 0);
+    expect(phq2.score([1, 1], 30)['score'], 2);
+    expect(phq2.score([1, 2], 30)['score'], 3);
+    expect(phq2.score([1, 2], 30)['maxScore'], 6);
+    expect(phq2.score([1, 2], 30)['band'], 'Positive initial screen');
     expect(gad2.questions, hasLength(2));
     expect(gad7.questions, hasLength(7));
     expect(gad2.score([1, 2], 30)['maxScore'], 6);
