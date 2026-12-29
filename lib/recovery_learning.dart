@@ -227,13 +227,13 @@ class RecoveryLearningPage extends StatelessWidget {
               Text(
                 t('अनुवाद/अनुकूलन WHO द्वारा नहीं बनाया गया है। WHO इसकी सामग्री या सटीकता के लिए जिम्मेदार नहीं है। मूल अंग्रेज़ी संस्करण ही प्रामाणिक संस्करण है। इस अनुकूलन के अभ्यास CC BY-NC-SA 4.0 के अंतर्गत उपलब्ध हैं।',
                   'This translation/adaptation was not created by WHO. WHO is not responsible for its content or accuracy. The original English edition is the binding and authentic edition. These adapted learning exercises are made available under CC BY-NC-SA 4.0.'),
-                style: const TextStyle(fontSize: 11, color: Colors.blueGrey, height: 1.4),
+                style: const TextStyle(fontSize: 11, color: const Color(0xFF526457), height: 1.4),
               ),
               const SizedBox(height: 12),
               Text(
                 t('YouTube वीडियो देखने के लिए इंटरनेट जरूरी है। YouTube अपने प्लेटफॉर्म पर विज्ञापन दिखा सकता है और कुछ वीडियो की उपलब्धता/Embedding उनके प्रकाशक की सेटिंग पर निर्भर करती है। यदि कोई वीडियो न चले या असहज करे, उसे रोकें और जरूरत हो तो मूल चैनल पर देखें।',
                   'Internet access is required for YouTube videos. YouTube may show platform advertisements, and playback/embedding availability depends on the publisher’s settings. If a video does not play or feels uncomfortable, stop it or open the original channel.'),
-                style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
+                style: const TextStyle(fontSize: 12, color: const Color(0xFF526457)),
               ),
             ],
           ),
@@ -247,15 +247,15 @@ class RecoveryLearningPage extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text(subtitle, style: const TextStyle(color: Colors.blueGrey, height: 1.35)),
+      Text(subtitle, style: const TextStyle(color: const Color(0xFF526457), height: 1.35)),
     ]),
   );
 
   Widget _notice(String title, String body, IconData icon) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAF4F1),
-      border: Border.all(color: const Color(0xFFD8EAE4)),
+      color: const Color(0xFFE4E8D8),
+      border: Border.all(color: const Color(0xFFC9D4C5)),
       borderRadius: BorderRadius.circular(18),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -298,7 +298,7 @@ class RecoveryLearningPage extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 9),
     child: ListTile(
       leading: const CircleAvatar(
-        backgroundColor: Color(0xFFEAF4F1),
+        backgroundColor: Color(0xFFE4E8D8),
         child: Icon(Icons.menu_book_outlined, color: Color(0xFF527A5D)),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -385,7 +385,7 @@ class _RecoveryVideoCardState extends State<_RecoveryVideoCard> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFEAF4F1),
+          backgroundColor: const Color(0xFFE4E8D8),
           child: Icon(widget.music ? Icons.music_note : Icons.play_circle_outline,
               color: const Color(0xFF527A5D)),
         ),
