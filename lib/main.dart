@@ -183,6 +183,7 @@ class _HomeShellState extends State<HomeShell> {
     try {
       final prefs = await SharedPreferences.getInstance();
       consent = prefs.getBool('kcm_consent') ?? false;
+      hi = (prefs.getString('kcm_language') ?? 'hi') == 'hi';
       data = await vault.load();
     } catch (_) {
       data = {'profile': <String, dynamic>{}, 'history': <dynamic>[]};
@@ -193,37 +194,51 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> showDisclaimer() async {
     bool checked = false;
+    bool dialogHi = hi;
     final accepted = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
         icon: const Icon(Icons.health_and_safety_outlined, color: KeRiMindCareApp.teal, size: 38),
-        title: Text(tr('महत्वपूर्ण स्वास्थ्य सूचना', 'Important health notice')),
+        title: Text(dialogHi ? 'महत्वपूर्ण स्वास्थ्य सूचना' : 'Important health notice'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(tr(
-            'KeRi Mind Care केवल शैक्षिक जानकारी और शुरुआती स्क्रीनिंग के लिए है। यह डॉक्टर, मनोचिकित्सक या क्लिनिकल साइकोलॉजिस्ट का विकल्प नहीं है। ऐप का स्कोर किसी बीमारी का निदान नहीं करता।',
-            'KeRi Mind Care is for education and preliminary screening only. It is not a substitute for a doctor, psychiatrist, or clinical psychologist. An app score does not diagnose a condition.',
-          )),
+          Align(
+            alignment: Alignment.center,
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment<bool>(value: true, label: Text('हिंदी')),
+                ButtonSegment<bool>(value: false, label: Text('English')),
+              ],
+              selected: <bool>{dialogHi},
+              onSelectionChanged: (selection) => refresh(() => dialogHi = selection.first),
+              showSelectedIcon: false,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(dialogHi
+            ? 'KeRi Mind Care केवल शैक्षिक जानकारी और शुरुआती स्क्रीनिंग के लिए है। यह डॉक्टर, मनोचिकित्सक या क्लिनिकल साइकोलॉजिस्ट का विकल्प नहीं है। ऐप का स्कोर किसी बीमारी का निदान नहीं करता।'
+            : 'KeRi Mind Care is for education and preliminary screening only. It is not a substitute for a doctor, psychiatrist, or clinical psychologist. An app score does not diagnose a condition.'),
           const SizedBox(height: 12),
-          Text(tr(
-            'यदि आपको खुद को नुकसान पहुँचाने के विचार आ रहे हैं या आप तत्काल खतरे में हैं, तो अकेले न रहें। किसी भरोसेमंद व्यक्ति, नजदीकी अस्पताल, 112 या Tele-MANAS 14416 से संपर्क करें। नाबालिगों की स्क्रीनिंग उचित अभिभावक की सहमति/भागीदारी और पेशेवर मार्गदर्शन के साथ होनी चाहिए।',
-            'If you are thinking of harming yourself or are in immediate danger, do not stay alone. Contact a trusted person, a nearby hospital, emergency number 112, or Tele-MANAS 14416. Screening of minors should include appropriate guardian consent/involvement and professional guidance.',
-          )),
+          Text(dialogHi
+            ? 'यदि आपको खुद को नुकसान पहुँचाने के विचार आ रहे हैं या आप तत्काल खतरे में हैं, तो अकेले न रहें। किसी भरोसेमंद व्यक्ति, नजदीकी अस्पताल, 112 या Tele-MANAS 14416 से संपर्क करें। नाबालिगों की स्क्रीनिंग उचित अभिभावक की सहमति/भागीदारी और पेशेवर मार्गदर्शन के साथ होनी चाहिए।'
+            : 'If you are thinking of harming yourself or are in immediate danger, do not stay alone. Contact a trusted person, a nearby hospital, emergency number 112, or Tele-MANAS 14416. Screening of minors should include appropriate guardian consent/involvement and professional guidance.'),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: checked,
             onChanged: (v) => refresh(() => checked = v ?? false),
-            title: Text(tr('मैंने सूचना पढ़ ली है।', 'I have read and understood this notice.')),
+            title: Text(dialogHi ? 'मैंने सूचना पढ़ ली है।' : 'I have read and understood this notice.'),
             controlAffinity: ListTileControlAffinity.leading,
           ),
         ])),
-        actions: [FilledButton(onPressed: checked ? () => Navigator.pop(dialogContext, true) : null, child: Text(tr('आगे बढ़ें', 'Continue')))],
+        actions: [FilledButton(onPressed: checked ? () => Navigator.pop(dialogContext, true) : null, child: Text(dialogHi ? 'आगे बढ़ें' : 'Continue'))],
       )),
     );
     if (accepted == true) {
       consent = true;
+      hi = dialogHi;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('kcm_consent', true);
+      await prefs.setString('kcm_language', hi ? 'hi' : 'en');
       if (mounted) setState(() {});
     }
   }
