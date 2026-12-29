@@ -489,28 +489,158 @@ class _HomeShellState extends State<HomeShell> {
     info(tr('ध्यान दें','Please note'), tr('ये सभी प्रश्नावलियाँ शुरुआती स्क्रीनिंग के लिए हैं। किसी भी स्कोर से अकेले बीमारी का निदान नहीं होता।','These questionnaires are for preliminary screening. No score alone establishes a diagnosis.'), Icons.info_outline),
   ]);
 
+  String? _homeMood;
+
+  void _showAssessmentGuideLibrary() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        child: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(tr('सभी आकलनों की जानकारी', 'Assessment guide library'),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
+                IconButton(onPressed: () => Navigator.pop(dialogContext), icon: const Icon(Icons.close)),
+              ]),
+              assessmentGuideSection(),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _homeAction(IconData icon, String titleHi, String titleEn,
+      String subtitleHi, String subtitleEn, int destination, {String? label}) =>
+    Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE4E8D8),
+          child: Icon(icon, color: KeRiMindCareApp.navy),
+        ),
+        title: Text(tr(titleHi, titleEn), style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(tr(subtitleHi, subtitleEn)),
+        trailing: label == null
+          ? const Icon(Icons.arrow_forward_ios_rounded, size: 16)
+          : Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: KeRiMindCareApp.teal)),
+        onTap: () => setState(() => tab = destination),
+      ),
+    );
+
+  Widget _moodCheckIn() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('आज आपका मन कैसा है?', 'How are you feeling today?'),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 5),
+        Text(tr('कोई सही या गलत जवाब नहीं। बस अपने एहसास को पहचानें।',
+          'There is no right or wrong answer. Just notice how you feel.'),
+          style: const TextStyle(color: Color(0xFF526457))),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final item in [
+            (tr('अच्छा', 'Good'), '🙂'),
+            (tr('ठीक-ठाक', 'Okay'), '😐'),
+            (tr('परेशान', 'Low'), '😟'),
+            (tr('बहुत भारी', 'Overwhelmed'), '😔'),
+          ])
+            ChoiceChip(
+              label: Text(item.$2 + '  ' + item.$1),
+              selected: _homeMood == item.$1,
+              onSelected: (_) => setState(() => _homeMood = item.$1),
+            ),
+        ]),
+        if (_homeMood != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            tr('अपना एहसास पहचानना भी एक छोटा कदम है। अगर मन भारी है, तो मदद वाले सेक्शन में छोटे अभ्यास और सहायता उपलब्ध हैं।',
+              'Noticing how you feel is a meaningful first step. If things feel heavy, the support section has grounding practices and ways to reach help.'),
+            style: const TextStyle(height: 1.4, fontWeight: FontWeight.w500),
+          ),
+          Align(alignment: Alignment.centerRight, child: TextButton(
+            onPressed: () => setState(() { _homeMood = null; tab = 3; }),
+            child: Text(tr('सहायता देखें', 'Explore support')),
+          )),
+        ],
+        const SizedBox(height: 2),
+        Text(tr('यह चयन केवल इसी स्क्रीन पर रहता है; इसे रिकॉर्ड या साझा नहीं किया जाता।',
+          'This selection stays on this screen; it is not recorded or shared.'),
+          style: const TextStyle(fontSize: 11, color: Color(0xFF526457))),
+      ]),
+    ),
+  );
+
   Widget homePage() => page(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(
-      width: double.infinity, padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF234236), Color(0xFF527A5D)]), borderRadius: BorderRadius.circular(26)),
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF234236), Color(0xFF527A5D)]),
+        borderRadius: BorderRadius.circular(26),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('आप अकेले नहीं हैं', 'You are not alone'), style: const TextStyle(color: Colors.white70)),
         const SizedBox(height: 8),
-        Text(tr('मन को समझें,\nखुद का साथ दें।', 'Understand your mind.\nBe kind to yourself.'), style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
+        Text(tr('मन को समझें,\nखुद का साथ दें।', 'Understand your mind.\nBe kind to yourself.'),
+          style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.2, fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
-        Text(tr('छोटा कदम भी आगे बढ़ने की शुरुआत है।', 'Even a small step can be a beginning.'), style: const TextStyle(color: Colors.white)),
+        Text(tr('छोटा कदम भी आगे बढ़ने की शुरुआत है।', 'Even a small step can be a beginning.'),
+          style: const TextStyle(color: Colors.white)),
         const SizedBox(height: 18),
-        FilledButton.tonalIcon(onPressed: () => setState(() => tab = 1), icon: const Icon(Icons.play_arrow_rounded), label: Text(tr('आकलन शुरू करें', 'Start assessment'))),
+        FilledButton.tonalIcon(
+          onPressed: () => setState(() => tab = 1),
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: Text(tr('आकलन शुरू करें', 'Start assessment')),
+        ),
       ]),
     ),
     const SizedBox(height: 20),
-    Text(tr('आपके लिए', 'For you'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-    const SizedBox(height: 10),
-    feature(Icons.fact_check_outlined, tr('मानसिक स्वास्थ्य आकलन', 'Mental health assessments'), tr('प्रारंभिक स्क्रीनिंग प्रश्नावली', 'Preliminary screening questionnaire'), () => setState(() => tab = 1)),
-    feature(Icons.lightbulb_outline, tr('डिप्रेशन को समझें', 'Understand depression'), tr('लक्षण, कारण और सहायता के बारे में जानें', 'Learn about symptoms, causes, and support'), () => setState(() => tab = 2)),
-    feature(Icons.favorite_outline, tr('MindCare सहायता केंद्र', 'MindCare support centre'), tr('घर बैठे सहायता, Self-help और Tele-MANAS', 'At-home support, self-help, and Tele-MANAS'), () => setState(() => tab = 3)),
-    assessmentGuideSection(),
-    info(tr('एक जरूरी बात', 'A gentle reminder'), tr('स्कोर आपकी पहचान नहीं है। यह केवल आपके जवाबों का शुरुआती संकेत है, निदान नहीं।', 'A score does not define you. It is an initial indication based on your answers, not a diagnosis.'), Icons.info_outline),
+    _moodCheckIn(),
+    const SizedBox(height: 18),
+    Text(tr('अभी आपको किस चीज़ की जरूरत है?', 'What would help you right now?'),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    _homeAction(Icons.spa_outlined, 'मन को थोड़ा शांत करना है', 'I need a moment to settle',
+      'ग्राउंडिंग और छोटे Self-help अभ्यास', 'Grounding and short self-help practices', 3),
+    _homeAction(Icons.directions_walk_rounded, 'आज एक छोटा कदम उठाना है', 'I want to take one small step',
+      'सरल गतिविधियाँ और रोजमर्रा के अभ्यास', 'Simple activities and everyday practices', 2),
+    _homeAction(Icons.chat_bubble_outline_rounded, 'किसी से बात करना चाहता/चाहती हूँ', 'I would like to talk to someone',
+      'सहायता के विकल्प और Tele-MANAS', 'Support options and Tele-MANAS', 3),
+    const SizedBox(height: 14),
+    Text(tr('अपने मन को समझें', 'Understand your mind'),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    _homeAction(Icons.fact_check_outlined, 'मानसिक स्वास्थ्य आकलन', 'Mental health assessments',
+      'उपयुक्त शुरुआती प्रश्नावली चुनें', 'Choose an appropriate screening questionnaire', 1),
+    _homeAction(Icons.menu_book_outlined, 'मानसिक स्वास्थ्य के बारे में जानें', 'Learn about mental well-being',
+      'वीडियो, जानकारी और Recovery Learning Centre', 'Videos, information and the Recovery Learning Centre', 2),
+    _homeAction(Icons.library_books_outlined, 'सभी टेस्ट के बारे में जानें', 'Understand all assessments',
+      'हर प्रश्नावली का उद्देश्य, उपयोग और सीमाएँ', 'Purpose, intended use and limitations of each tool', 1,
+      label: tr('गाइड', 'GUIDE')),
+    const SizedBox(height: 14),
+    Text(tr('अपनी देखभाल और सहायता', 'Care and support'),
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+    const SizedBox(height: 8),
+    _homeAction(Icons.self_improvement_rounded, 'अपनी देखभाल के अभ्यास', 'Everyday self-care',
+      'नींद, गतिविधि, संगीत और आत्म-करुणा', 'Sleep, activity, music and self-compassion', 2),
+    _homeAction(Icons.support_agent_rounded, 'विशेषज्ञ की मदद कब लें?', 'When to seek professional help',
+      'लक्षण बने रहें या सुरक्षा की चिंता हो तो सहायता लें', 'Seek help if symptoms persist or safety is a concern', 3),
+    const SizedBox(height: 12),
+    OutlinedButton.icon(
+      onPressed: _showAssessmentGuideLibrary,
+      icon: const Icon(Icons.menu_book_outlined),
+      label: Text(tr('आकलन गाइड लाइब्रेरी खोलें', 'Open assessment guide library')),
+    ),
+    const SizedBox(height: 12),
+    info(tr('एक जरूरी बात', 'A gentle reminder'),
+      tr('स्कोर आपकी पहचान नहीं है। यह केवल आपके जवाबों का शुरुआती संकेत है, निदान नहीं।',
+        'A score does not define you. It is an initial indication based on your answers, not a diagnosis.'),
+      Icons.info_outline),
     if (latest != null) ...[const SizedBox(height: 18), resultCard(latest!)],
   ]));
 
